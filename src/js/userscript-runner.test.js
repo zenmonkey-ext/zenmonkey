@@ -454,4 +454,29 @@ describe("script registry", () => {
         browser.userScripts.register = originalRegister;
         await browser.storage.local.set({ "zenmonkey:uiSettings": { blacklist: [] } });
     });
+
+    test("handles scripts ending with a single-line comment without trailing newline", async () => {
+        const captured = new Map();
+        const originalRegister = browser.userScripts.register;
+        browser.userScripts.register = async (items) => {
+            for (const item of items) captured.set(item.id, item);
+            return originalRegister(items);
+        };
+
+        const record = await scripts.add([
+            "// ==UserScript==",
+            "// @name Trailing Comment",
+            "// @match https://example.com/*",
+            "// @grant GM_download",
+            "// ==/UserScript==",
+            "const x = 1;",
+            "// trailing comment",
+        ].join("\n"));
+
+        await reconcileScripts();
+        const [{ code }] = captured.get(`zenmonkey-${record.id}`).js;
+        expect(code).toContain("// trailing comment\n})(");
+
+        browser.userScripts.register = originalRegister;
+    });
 });

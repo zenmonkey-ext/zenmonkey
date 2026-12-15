@@ -214,10 +214,10 @@ function buildBodyInvocation(scriptBody, exposed, { isUnwrap, isTopLevelAwait })
     const arg = exposed.length > 0 ? "apis" : "";
 
     if (isTopLevelAwait) {
-        return `await (async (${params}) => { ${scriptBody} })(${arg});`;
+        return `await (async (${params}) => {\n${scriptBody}\n})(${arg});`;
     }
 
-    return `((${params}) => { ${scriptBody} })(${arg});`;
+    return `((${params}) => {\n${scriptBody}\n})(${arg});`;
 }
 
 function buildRuntimeSection({ record, bridgeId, runtimeSource, baseInfo, granted, exposed, gmObjectBuilder, fallbackInfo, bodyInvocation }) {
