@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en" data-docs-root="../">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Settings &amp; Permissions — Zenmonkey Docs</title>
+    <link rel="icon" type="image/png" href="../assets/icon-128.png">
+    <link rel="stylesheet" href="../styles.css">
+    <script type="module" src="../assets/docs-app.bundle.js"></script>
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="topbar-left">
+                <button class="drawer-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" data-drawer-toggle>☰</button>
+                <a class="brand" href="../index.html">
+                    <img src="../assets/icon-128.png" alt="Zenmonkey">
+                    <span>Zenmonkey</span>
+                </a>
+            </div>
+            <div class="topbar-right">
+                <nav class="nav-links" aria-label="Primary">
+                    <a href="../index.html">Home</a>
+                    <a class="is-active" href="./getting-started.html">Guide</a>
+                    <a href="../api/gm-apis.html">API</a>
+                    <a href="https://github.com/zenmonkey-ext/zenmonkey">GitHub</a>
+                </nav>
+                <button class="search-btn" type="button" data-search-open>
+                    <span>Search docs...</span>
+                    <kbd class="search-kbd">Ctrl K</kbd>
+                </button>
+                <button class="theme-btn" type="button" data-theme-toggle>Dark</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="docs-shell">
+        <aside class="docs-sidebar" data-docs-sidebar aria-label="Documentation">
+            <div class="sidebar-group">
+                <div class="sidebar-group-title">Guide</div>
+                <a class="sidebar-link" href="./getting-started.html">Getting Started</a>
+                <a class="sidebar-link" href="./metadata.html">Metadata Block</a>
+                <a class="sidebar-link" href="./matching.html">URL Matching &amp; Blacklist</a>
+                <a class="sidebar-link" href="./templates.html">Template Placeholders</a>
+                <a class="sidebar-link is-active" href="./settings.html">Settings &amp; Permissions</a>
+            </div>
+            <div class="sidebar-group">
+                <div class="sidebar-group-title">API Reference</div>
+                <a class="sidebar-link" href="../api/gm-apis.html">GM_* &amp; GM.* APIs</a>
+                <a class="sidebar-link" href="../api/window-grants.html">window.* &amp; unsafeWindow</a>
+            </div>
+        </aside>
+
+        <main class="doc-article">
+            <h1>Settings &amp; Permissions</h1>
+            <p class="doc-lead">Configure global runtime behavior, API permissions, editor appearance, logs, and backups from the Dashboard.</p>
+
+            <h2 id="gm-permissions">GM API Permissions</h2>
+            <p>Each <code>GM_*</code> / <code>GM.*</code> / <code>window.*</code> API can be enabled or disabled globally under <strong>Settings → GM API Permissions</strong>. Disabled APIs are omitted from script wrapper bindings and blocked at the background IPC boundary.</p>
+
+            <h2 id="cookies-downloads">Cookies &amp; Download Mode</h2>
+            <ul>
+                <li><strong>Allow <code>httpOnly</code> cookies</strong>: Opt-in toggle controlling whether <code>GM_cookie</code> can read or set <code>httpOnly</code> cookies.</li>
+                <li><strong>Download mode</strong>: Choose <code>browser</code> (<code>browser.downloads</code> API) or <code>native</code> (XHR + Blob fallback).</li>
+            </ul>
+
+            <h2 id="logs">Logs Tab</h2>
+            <p>Diagnostic logging is <strong>disabled by default</strong>. When enabled in the Dashboard <strong>Logs</strong> tab, Zenmonkey records structured events from <code>worker</code>, <code>relay</code>, <code>runtime</code>, and <code>updater</code> (capped at 250 local entries).</p>
+
+            <h2 id="editor-theme">CodeMirror JSON &amp; Custom CSS</h2>
+            <p>Customize editor behavior via JSON and inject custom CSS into Dashboard and Popup:</p>
+<pre data-cm-example data-title="codemirror-settings.json" data-lang="json"><code>{
+  "tabSize": 4,
+  "indentUnit": "\t",
+  "lineWrapping": false,
+  "lineNumbers": true,
+  "highlightActiveLine": true,
+  "fontSize": 13,
+  "lineHeight": 1.6
+}</code></pre>
+
+            <h2 id="backup">Backup &amp; Restore</h2>
+            <p>Export all scripts, per-script options/overrides, and UI settings to a timestamped JSON file, and restore them at any time.</p>
+
+            <nav class="pager" aria-label="Pagination">
+                <a class="pager-link" href="./templates.html">
+                    <span class="pager-dir">Previous</span>
+                    <span class="pager-label">← Template Placeholders</span>
+                </a>
+                <a class="pager-link is-next" href="../api/gm-apis.html">
+                    <span class="pager-dir">Next</span>
+                    <span class="pager-label">GM_* &amp; GM.* APIs →</span>
+                </a>
+            </nav>
+        </main>
+
+        <aside class="toc" aria-label="On this page">
+            <div class="toc-title">On this page</div>
+            <a href="#gm-permissions">GM API Permissions</a>
+            <a href="#cookies-downloads">Cookies &amp; Downloads</a>
+            <a href="#logs">Logs Tab</a>
+            <a href="#editor-theme">CodeMirror &amp; CSS</a>
+            <a href="#backup">Backup &amp; Restore</a>
+        </aside>
+    </div>
+
+    <footer class="footer">
+        <span>Zenmonkey — GPL-3.0 License</span>
+        <span><a href="https://github.com/zenmonkey-ext/zenmonkey">GitHub</a></span>
+    </footer>
+</body>
+</html>

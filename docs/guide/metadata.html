@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en" data-docs-root="../">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Metadata Block — Zenmonkey Docs</title>
+    <link rel="icon" type="image/png" href="../assets/icon-128.png">
+    <link rel="stylesheet" href="../styles.css">
+    <script type="module" src="../assets/docs-app.bundle.js"></script>
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="topbar-left">
+                <button class="drawer-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" data-drawer-toggle>☰</button>
+                <a class="brand" href="../index.html">
+                    <img src="../assets/icon-128.png" alt="Zenmonkey">
+                    <span>Zenmonkey</span>
+                </a>
+            </div>
+            <div class="topbar-right">
+                <nav class="nav-links" aria-label="Primary">
+                    <a href="../index.html">Home</a>
+                    <a class="is-active" href="./getting-started.html">Guide</a>
+                    <a href="../api/gm-apis.html">API</a>
+                    <a href="https://github.com/zenmonkey-ext/zenmonkey">GitHub</a>
+                </nav>
+                <button class="search-btn" type="button" data-search-open>
+                    <span>Search docs...</span>
+                    <kbd class="search-kbd">Ctrl K</kbd>
+                </button>
+                <button class="theme-btn" type="button" data-theme-toggle>Dark</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="docs-shell">
+        <aside class="docs-sidebar" data-docs-sidebar aria-label="Documentation">
+            <div class="sidebar-group">
+                <div class="sidebar-group-title">Guide</div>
+                <a class="sidebar-link" href="./getting-started.html">Getting Started</a>
+                <a class="sidebar-link is-active" href="./metadata.html">Metadata Block</a>
+                <a class="sidebar-link" href="./matching.html">URL Matching &amp; Blacklist</a>
+                <a class="sidebar-link" href="./templates.html">Template Placeholders</a>
+                <a class="sidebar-link" href="./settings.html">Settings &amp; Permissions</a>
+            </div>
+            <div class="sidebar-group">
+                <div class="sidebar-group-title">API Reference</div>
+                <a class="sidebar-link" href="../api/gm-apis.html">GM_* &amp; GM.* APIs</a>
+                <a class="sidebar-link" href="../api/window-grants.html">window.* &amp; unsafeWindow</a>
+            </div>
+        </aside>
+
+        <main class="doc-article">
+            <h1>Metadata Block</h1>
+            <p class="doc-lead">Directives inside <code>// ==UserScript==</code> ... <code>// ==/UserScript==</code> control script identity, URL matching, execution timing, and granted APIs.</p>
+
+<pre data-cm-example data-title="full-header.user.js" data-lang="js"><code>// ==UserScript==
+// @name         GitHub Issue Enhancer
+// @name:pt-BR   Melhorador de Issues do GitHub
+// @namespace    https://zenmonkey-ext.github.io/
+// @version      1.2.0
+// @description  Adds quick filters and keyboard shortcuts
+// @author       hdyzen
+// @icon         https://github.githubassets.com/favicons/favicon.png
+// @match        https://github.com/*/*/issues*
+// @exclude-match https://github.com/settings/*
+// @require      https://cdn.jsdelivr.net/npm/dayjs@1/dayjs.min.js
+// @resource     styles https://example.com/theme.css
+// @run-at       document-idle
+// @inject-into  page
+// @noframes
+// @grant        GM_addStyle
+// @grant        GM.getValue
+// @grant        GM.setValue
+// ==/UserScript==</code></pre>
+
+            <h2 id="identity">Identity &amp; Localization</h2>
+            <table>
+                <thead>
+                    <tr><th>Directive</th><th>Type</th><th>Description</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><code>@name</code></td><td><span class="badge">Single</span></td><td>Display name in Dashboard, Popup, and <code>GM_info.script.name</code>.</td></tr>
+                    <tr><td><code>@namespace</code></td><td><span class="badge">Single</span></td><td>Namespace URI used with <code>@name</code> to uniquely identify a script.</td></tr>
+                    <tr><td><code>@version</code></td><td><span class="badge">Single</span></td><td>Semver version string used by the updater (e.g. <code>1.0.0</code>).</td></tr>
+                    <tr><td><code>@description</code></td><td><span class="badge">Single</span></td><td>Short summary shown in Library and Installer.</td></tr>
+                    <tr><td><code>@author</code></td><td><span class="badge">Single</span></td><td>Author name or handle.</td></tr>
+                    <tr><td><code>@icon</code></td><td><span class="badge">Single</span></td><td>HTTP(S) URL or base64 Data URI displayed as the script icon.</td></tr>
+                </tbody>
+            </table>
+            <p>Localized variants such as <code>@name:pt-BR</code> or <code>@description:es</code> are parsed into <code>metadata.localized</code>.</p>
+
+            <h2 id="execution">Execution Timing &amp; World</h2>
+            <table>
+                <thead>
+                    <tr><th>Directive</th><th>Values / Default</th><th>Description</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><code>@run-at</code></td><td><code>document-start</code>, <code>document-end</code> (default), <code>document-idle</code></td><td>Controls when the script is injected relative to DOM loading.</td></tr>
+                    <tr><td><code>@inject-into</code></td><td><code>page</code> (default), <code>auto</code>, <code>content</code>, <code>userscript</code></td><td><code>page</code> / <code>auto</code> run in <code>MAIN</code> world; <code>content</code> / <code>userscript</code> run in <code>USER_SCRIPT</code> world.</td></tr>
+                    <tr><td><code>@noframes</code></td><td><span class="badge badge-accent">Flag</span></td><td>Prevents execution inside <code>&lt;iframe&gt;</code> elements.</td></tr>
+                    <tr><td><code>@grant</code></td><td><code>none</code> or API name <span class="badge">Many</span></td><td>Grants access to <code>GM_*</code>, <code>GM.*</code>, <code>unsafeWindow</code>, or <code>window.*</code> APIs.</td></tr>
+                </tbody>
+            </table>
+
+            <h2 id="wrapper">Wrapper Directives</h2>
+            <ul>
+                <li><code>@unwrap</code> <span class="badge badge-accent">Flag</span> — Injects the script body without an inner closure wrapper. When combined with <code>@grant none</code> (and no <code>GM_info</code>), no outer wrapper is emitted at all.</li>
+                <li><code>@top-level-await</code> <span class="badge badge-accent">Flag</span> — Wraps the script in an <code>async</code> function so top-level <code>await</code> expressions are valid even without granted APIs.</li>
+            </ul>
+<pre data-cm-example data-title="top-level-await.user.js" data-lang="js"><code>// ==UserScript==
+// @name         Async Top-Level Script
+// @match        https://example.com/*
+// @grant        none
+// @top-level-await
+// ==/UserScript==
+
+const res = await fetch("https://example.com/data.json");
+console.log(res.status);</code></pre>
+
+            <h2 id="assets">External Assets (@require &amp; @resource)</h2>
+            <ul>
+                <li><code>@require &lt;url&gt;</code> — Downloads, caches, and prepends external JavaScript libraries before your script runs.</li>
+                <li><code>@resource &lt;name&gt; &lt;url&gt;</code> — Pre-fetches named assets accessible synchronously via <code>GM_getResourceText(name)</code> and <code>GM_getResourceURL(name)</code>.</li>
+            </ul>
+
+            <h2 id="updates">Updates, Links &amp; Metadata</h2>
+            <table>
+                <thead>
+                    <tr><th>Directive</th><th>Type</th><th>Description</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><code>@updateURL</code>, <code>@downloadURL</code></td><td><span class="badge">Single</span></td><td>URLs checked during manual or daily automatic updates.</td></tr>
+                    <tr><td><code>@supportURL</code>, <code>@homepageURL</code>, <code>@homepage</code></td><td><span class="badge">Single</span></td><td>Informational URLs exposed in <code>GM_info</code> and Installer.</td></tr>
+                    <tr><td><code>@connect</code></td><td><span class="badge">Many</span></td><td>Declared domains for <code>GM_xmlhttpRequest</code> / <code>GM_download</code>.</td></tr>
+                    <tr><td><code>@tag</code>, <code>@antifeature</code>, <code>@compatible</code></td><td><span class="badge">Many</span></td><td>Optional categorization and compatibility tags.</td></tr>
+                </tbody>
+            </table>
+
+            <nav class="pager" aria-label="Pagination">
+                <a class="pager-link" href="./getting-started.html">
+                    <span class="pager-dir">Previous</span>
+                    <span class="pager-label">← Getting Started</span>
+                </a>
+                <a class="pager-link is-next" href="./matching.html">
+                    <span class="pager-dir">Next</span>
+                    <span class="pager-label">URL Matching &amp; Blacklist →</span>
+                </a>
+            </nav>
+        </main>
+
+        <aside class="toc" aria-label="On this page">
+            <div class="toc-title">On this page</div>
+            <a href="#identity">Identity &amp; Localization</a>
+            <a href="#execution">Execution Timing &amp; World</a>
+            <a href="#wrapper">Wrapper Directives</a>
+            <a href="#assets">External Assets</a>
+            <a href="#updates">Updates &amp; Links</a>
+        </aside>
+    </div>
+
+    <footer class="footer">
+        <span>Zenmonkey — GPL-3.0 License</span>
+        <span><a href="https://github.com/zenmonkey-ext/zenmonkey">GitHub</a></span>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en" data-docs-root="../">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Getting Started — Zenmonkey Docs</title>
+    <link rel="icon" type="image/png" href="../assets/icon-128.png">
+    <link rel="stylesheet" href="../styles.css">
+    <script type="module" src="../assets/docs-app.bundle.js"></script>
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="topbar-left">
+                <button class="drawer-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" data-drawer-toggle>☰</button>
+                <a class="brand" href="../index.html">
+                    <img src="../assets/icon-128.png" alt="Zenmonkey">
+                    <span>Zenmonkey</span>
+                </a>
+            </div>
+            <div class="topbar-right">
+                <nav class="nav-links" aria-label="Primary">
+                    <a href="../index.html">Home</a>
+                    <a class="is-active" href="./getting-started.html">Guide</a>
+                    <a href="../api/gm-apis.html">API</a>
+                    <a href="https://github.com/zenmonkey-ext/zenmonkey">GitHub</a>
+                </nav>
+                <button class="search-btn" type="button" data-search-open>
+                    <span>Search docs...</span>
+                    <kbd class="search-kbd">Ctrl K</kbd>
+                </button>
+                <button class="theme-btn" type="button" data-theme-toggle>Dark</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="docs-shell">
+        <aside class="docs-sidebar" data-docs-sidebar aria-label="Documentation">
+            <div class="sidebar-group">
+                <div class="sidebar-group-title">Guide</div>
+                <a class="sidebar-link is-active" href="./getting-started.html">Getting Started</a>
+                <a class="sidebar-link" href="./metadata.html">Metadata Block</a>
+                <a class="sidebar-link" href="./matching.html">URL Matching &amp; Blacklist</a>
+                <a class="sidebar-link" href="./templates.html">Template Placeholders</a>
+                <a class="sidebar-link" href="./settings.html">Settings &amp; Permissions</a>
+            </div>
+            <div class="sidebar-group">
+                <div class="sidebar-group-title">API Reference</div>
+                <a class="sidebar-link" href="../api/gm-apis.html">GM_* &amp; GM.* APIs</a>
+                <a class="sidebar-link" href="../api/window-grants.html">window.* &amp; unsafeWindow</a>
+            </div>
+        </aside>
+
+        <main class="doc-article">
+            <h1>Getting Started</h1>
+            <p class="doc-lead">Build Zenmonkey, grant the <code>userScripts</code> permission, and install or write your first userscript.</p>
+
+            <h2 id="installation">Building &amp; Loading</h2>
+            <p>Zenmonkey targets Manifest V3 on both <strong>Firefox (136+)</strong> and <strong>Chrome / Chromium</strong>. Always load the generated <code>dist/</code> directory — never <code>src/</code> directly, because runtime bundles are compiled into <code>dist/js/generated/</code>.</p>
+            <pre><code>bun install
+bun run build:firefox   # Firefox MV3 manifest in dist/
+bun run build:chrome    # Chrome MV3 manifest in dist/</code></pre>
+            <ul>
+                <li><strong>Firefox</strong>: Open <code>about:debugging#/runtime/this-firefox</code> → <strong>Load Temporary Add-on...</strong> → select <code>dist/manifest.json</code>.</li>
+                <li><strong>Chrome</strong>: Open <code>chrome://extensions</code> → enable <strong>Developer mode</strong> → <strong>Load unpacked</strong> → select <code>dist/</code>.</li>
+            </ul>
+
+            <h2 id="permissions">Enabling userScripts Permission</h2>
+            <p>Zenmonkey relies on the browser's native <code>browser.userScripts</code> API:</p>
+            <ul>
+                <li><strong>Firefox</strong>: Click the <strong>Grant permission</strong> button shown in the popup or dashboard notice when prompted.</li>
+                <li><strong>Chrome</strong>: Enable <strong>Allow User Scripts</strong> in the extension's details page (<code>chrome://extensions</code>).</li>
+            </ul>
+
+            <h2 id="first-script">Creating Your First Script</h2>
+            <p>Click the Zenmonkey toolbar icon on any website and choose <strong>New script</strong>. The popup automatically populates template placeholders (<code>{{name}}</code>, <code>{{url}}</code>, <code>{{favicon}}</code>, <code>{{date}}</code>) and opens the CodeMirror 6 editor.</p>
+<pre data-cm-example data-title="hello-world.user.js" data-lang="js"><code>// ==UserScript==
+// @name         example.com - 2026-12-14
+// @namespace    https://zenmonkey-ext.github.io/
+// @version      1.0.0
+// @description  Basic userscript example
+// @author       You
+// @match        https://example.com/*
+// @grant        none
+// ==/UserScript==
+
+console.log("Hello from Zenmonkey on", location.href);</code></pre>
+
+            <h2 id="installer">Automatic .user.js Installer</h2>
+            <p>Navigating to any URL ending in <code>.user.js</code> (for example from GreasyFork or GitHub Raw) automatically opens Zenmonkey's split-pane installer. You can inspect the highlighted source on the left, review requested <code>@grant</code>, <code>@match</code>, <code>@include</code>, and <code>@connect</code> rules on the right, and click <strong>Install</strong>, <strong>Install &amp; Close</strong>, or <strong>Install &amp; Edit</strong>.</p>
+
+            <nav class="pager" aria-label="Pagination">
+                <a class="pager-link is-next" href="./metadata.html">
+                    <span class="pager-dir">Next</span>
+                    <span class="pager-label">Metadata Block →</span>
+                </a>
+            </nav>
+        </main>
+
+        <aside class="toc" aria-label="On this page">
+            <div class="toc-title">On this page</div>
+            <a href="#installation">Building &amp; Loading</a>
+            <a href="#permissions">Enabling userScripts</a>
+            <a href="#first-script">Creating Your First Script</a>
+            <a href="#installer">.user.js Installer</a>
+        </aside>
+    </div>
+
+    <footer class="footer">
+        <span>Zenmonkey — GPL-3.0 License</span>
+        <span><a href="https://github.com/zenmonkey-ext/zenmonkey">GitHub</a></span>
+    </footer>
+</body>
+</html>

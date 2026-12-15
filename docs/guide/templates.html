@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en" data-docs-root="../">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Template Placeholders — Zenmonkey Docs</title>
+    <link rel="icon" type="image/png" href="../assets/icon-128.png">
+    <link rel="stylesheet" href="../styles.css">
+    <script type="module" src="../assets/docs-app.bundle.js"></script>
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="topbar-left">
+                <button class="drawer-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" data-drawer-toggle>☰</button>
+                <a class="brand" href="../index.html">
+                    <img src="../assets/icon-128.png" alt="Zenmonkey">
+                    <span>Zenmonkey</span>
+                </a>
+            </div>
+            <div class="topbar-right">
+                <nav class="nav-links" aria-label="Primary">
+                    <a href="../index.html">Home</a>
+                    <a class="is-active" href="./getting-started.html">Guide</a>
+                    <a href="../api/gm-apis.html">API</a>
+                    <a href="https://github.com/zenmonkey-ext/zenmonkey">GitHub</a>
+                </nav>
+                <button class="search-btn" type="button" data-search-open>
+                    <span>Search docs...</span>
+                    <kbd class="search-kbd">Ctrl K</kbd>
+                </button>
+                <button class="theme-btn" type="button" data-theme-toggle>Dark</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="docs-shell">
+        <aside class="docs-sidebar" data-docs-sidebar aria-label="Documentation">
+            <div class="sidebar-group">
+                <div class="sidebar-group-title">Guide</div>
+                <a class="sidebar-link" href="./getting-started.html">Getting Started</a>
+                <a class="sidebar-link" href="./metadata.html">Metadata Block</a>
+                <a class="sidebar-link" href="./matching.html">URL Matching &amp; Blacklist</a>
+                <a class="sidebar-link is-active" href="./templates.html">Template Placeholders</a>
+                <a class="sidebar-link" href="./settings.html">Settings &amp; Permissions</a>
+            </div>
+            <div class="sidebar-group">
+                <div class="sidebar-group-title">API Reference</div>
+                <a class="sidebar-link" href="../api/gm-apis.html">GM_* &amp; GM.* APIs</a>
+                <a class="sidebar-link" href="../api/window-grants.html">window.* &amp; unsafeWindow</a>
+            </div>
+        </aside>
+
+        <main class="doc-article">
+            <h1>Template Placeholders</h1>
+            <p class="doc-lead">Customize the starter template in <strong>Settings → Default Script Template</strong> using dynamic placeholders filled when creating a script.</p>
+
+            <h2 id="placeholders">Available Placeholders</h2>
+            <table>
+                <thead>
+                    <tr><th>Placeholder</th><th>Resolved Value</th><th>Fallback</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><code>{{name}}</code></td><td>Active tab hostname when created from Popup.</td><td><code>New Script</code></td></tr>
+                    <tr><td><code>{{url}}</code></td><td>Active tab full URL.</td><td><code>*://*/*</code></td></tr>
+                    <tr><td><code>{{host}}</code></td><td>Active tab hostname (e.g. <code>github.com</code>).</td><td><code>""</code></td></tr>
+                    <tr><td><code>{{origin}}</code></td><td>Active tab origin (e.g. <code>https://github.com</code>).</td><td><code>""</code></td></tr>
+                    <tr><td><code>{{title}}</code></td><td>Active tab document title.</td><td><code>""</code></td></tr>
+                    <tr><td><code>{{favicon}}</code></td><td>Base64 Data URL converted from the tab's <code>favIconUrl</code>.</td><td><code>""</code></td></tr>
+                    <tr><td><code>{{date}}</code></td><td>Current date in <code>YYYY-MM-DD</code> format.</td><td>—</td></tr>
+                    <tr><td><code>{{date:format}}</code></td><td>Custom date/time using <code>YYYY</code>, <code>MM</code>, <code>DD</code>, <code>HH</code>, <code>mm</code>, <code>ss</code>.</td><td>—</td></tr>
+                </tbody>
+            </table>
+
+            <h2 id="default-template">Default Template</h2>
+<pre data-cm-example data-title="default-template.user.js" data-lang="js"><code>// ==UserScript==
+// @name         {{name}} - {{date:YYYY-MM-DD}}
+// @namespace    https://zenmonkey.dev/
+// @version      1.0.0
+// @description  Describe what this script does
+// @author       Zenmonkey
+// @icon         {{favicon}}
+// @match        {{url}}
+// @grant        none
+// ==/UserScript==
+
+console.log("Hello World!");</code></pre>
+
+            <nav class="pager" aria-label="Pagination">
+                <a class="pager-link" href="./matching.html">
+                    <span class="pager-dir">Previous</span>
+                    <span class="pager-label">← URL Matching &amp; Blacklist</span>
+                </a>
+                <a class="pager-link is-next" href="./settings.html">
+                    <span class="pager-dir">Next</span>
+                    <span class="pager-label">Settings &amp; Permissions →</span>
+                </a>
+            </nav>
+        </main>
+
+        <aside class="toc" aria-label="On this page">
+            <div class="toc-title">On this page</div>
+            <a href="#placeholders">Available Placeholders</a>
+            <a href="#default-template">Default Template</a>
+        </aside>
+    </div>
+
+    <footer class="footer">
+        <span>Zenmonkey — GPL-3.0 License</span>
+        <span><a href="https://github.com/zenmonkey-ext/zenmonkey">GitHub</a></span>
+    </footer>
+</body>
+</html>

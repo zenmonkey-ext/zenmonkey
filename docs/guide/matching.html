@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en" data-docs-root="../">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>URL Matching &amp; Blacklist — Zenmonkey Docs</title>
+    <link rel="icon" type="image/png" href="../assets/icon-128.png">
+    <link rel="stylesheet" href="../styles.css">
+    <script type="module" src="../assets/docs-app.bundle.js"></script>
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="topbar-left">
+                <button class="drawer-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" data-drawer-toggle>☰</button>
+                <a class="brand" href="../index.html">
+                    <img src="../assets/icon-128.png" alt="Zenmonkey">
+                    <span>Zenmonkey</span>
+                </a>
+            </div>
+            <div class="topbar-right">
+                <nav class="nav-links" aria-label="Primary">
+                    <a href="../index.html">Home</a>
+                    <a class="is-active" href="./getting-started.html">Guide</a>
+                    <a href="../api/gm-apis.html">API</a>
+                    <a href="https://github.com/zenmonkey-ext/zenmonkey">GitHub</a>
+                </nav>
+                <button class="search-btn" type="button" data-search-open>
+                    <span>Search docs...</span>
+                    <kbd class="search-kbd">Ctrl K</kbd>
+                </button>
+                <button class="theme-btn" type="button" data-theme-toggle>Dark</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="docs-shell">
+        <aside class="docs-sidebar" data-docs-sidebar aria-label="Documentation">
+            <div class="sidebar-group">
+                <div class="sidebar-group-title">Guide</div>
+                <a class="sidebar-link" href="./getting-started.html">Getting Started</a>
+                <a class="sidebar-link" href="./metadata.html">Metadata Block</a>
+                <a class="sidebar-link is-active" href="./matching.html">URL Matching &amp; Blacklist</a>
+                <a class="sidebar-link" href="./templates.html">Template Placeholders</a>
+                <a class="sidebar-link" href="./settings.html">Settings &amp; Permissions</a>
+            </div>
+            <div class="sidebar-group">
+                <div class="sidebar-group-title">API Reference</div>
+                <a class="sidebar-link" href="../api/gm-apis.html">GM_* &amp; GM.* APIs</a>
+                <a class="sidebar-link" href="../api/window-grants.html">window.* &amp; unsafeWindow</a>
+            </div>
+        </aside>
+
+        <main class="doc-article">
+            <h1>URL Matching &amp; Blacklist</h1>
+            <p class="doc-lead">Control exactly which pages your scripts run on using <code>@match</code>, <code>@include</code>, exclusions, and the global Blacklist.</p>
+
+            <h2 id="match-patterns">Match Patterns (@match / @exclude-match)</h2>
+            <p>Match patterns follow the WebExtension format <code>&lt;scheme&gt;://&lt;host&gt;&lt;path&gt;</code>, with Zenmonkey extensions for <code>http*</code> and <code>.tld</code>:</p>
+            <table>
+                <thead>
+                    <tr><th>Pattern</th><th>Matches</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><code>&lt;all_urls&gt;</code></td><td>All <code>http</code>, <code>https</code>, <code>file</code>, and <code>ftp</code> URLs.</td></tr>
+                    <tr><td><code>https://example.com/*</code></td><td>Exact host on HTTPS, any path.</td></tr>
+                    <tr><td><code>*://*.example.com/*</code></td><td><code>http</code> and <code>https</code> on <code>example.com</code> and any subdomain.</td></tr>
+                    <tr><td><code>http*://news.ycombinator.com/item*</code></td><td>Both HTTP and HTTPS matching path prefix <code>/item</code>.</td></tr>
+                    <tr><td><code>https://google.tld/search*</code></td><td>Resolves <code>.tld</code> via the browser Public Suffix list (e.g. <code>google.com</code>, <code>google.com.br</code>).</td></tr>
+                    <tr><td><code>file:///path/to/*.html</code></td><td>Local file URLs.</td></tr>
+                </tbody>
+            </table>
+
+            <div class="callout">
+                <span class="callout-title">Performance Tip</span>
+                When a script uses only standard <code>@match</code> and <code>@exclude-match</code> rules (without <code>@include</code>, <code>@exclude</code>, or <code>.tld</code>), Zenmonkey registers those patterns directly with <code>browser.userScripts</code> so non-matching pages never load the script wrapper at all.
+            </div>
+
+            <h2 id="include-exclude">@include &amp; @exclude (Globs &amp; Regex)</h2>
+            <p><code>@include</code> and <code>@exclude</code> support case-insensitive wildcard globs (<code>*</code>) as well as regular expressions enclosed in slashes (<code>/pattern/</code>), plus <code>.tld</code> resolution:</p>
+<pre data-cm-example data-title="matching-rules.user.js" data-lang="js"><code>// ==UserScript==
+// @name         Flexible Matcher
+// @match        *://*.example.com/*
+// @exclude-match https://auth.example.com/*
+// @include      /^https:\/\/shop\.example\.tld\/product\/\d+/
+// @exclude      *://shop.example.tld/product/archived*
+// ==/UserScript==</code></pre>
+
+            <h2 id="precedence">Evaluation Precedence</h2>
+            <ol>
+                <li>If a script has at least one <code>@match</code> or <code>@include</code>, the URL must match <strong>at least one</strong> positive rule. (Scripts with neither default to matching all URLs.)</li>
+                <li>The URL must <strong>not</strong> match any <code>@exclude-match</code>, <code>@exclude</code>, or global <strong>Blacklist</strong> rule.</li>
+                <li>Per-script overrides in <strong>Editor → Settings</strong> can merge with or replace metadata rules.</li>
+            </ol>
+
+            <h2 id="blacklist">Global URL Blacklist</h2>
+            <p>In <strong>Dashboard → Settings → Blacklist</strong>, add one match pattern per line to block <strong>all</strong> userscripts from running on sensitive URLs (banking, auth portals, internal tools).</p>
+<pre data-cm-example data-title="blacklist.txt" data-lang="js"><code>*://accounts.google.com/*
+https://*.bank.example/*
+https://auth.example.com/login*</code></pre>
+            <p>Blacklist patterns are appended to every script's effective <code>excludeMatch</code> list, enforced by both <code>reconcileScripts</code> and the extension popup.</p>
+
+            <nav class="pager" aria-label="Pagination">
+                <a class="pager-link" href="./metadata.html">
+                    <span class="pager-dir">Previous</span>
+                    <span class="pager-label">← Metadata Block</span>
+                </a>
+                <a class="pager-link is-next" href="./templates.html">
+                    <span class="pager-dir">Next</span>
+                    <span class="pager-label">Template Placeholders →</span>
+                </a>
+            </nav>
+        </main>
+
+        <aside class="toc" aria-label="On this page">
+            <div class="toc-title">On this page</div>
+            <a href="#match-patterns">Match Patterns</a>
+            <a href="#include-exclude">@include &amp; @exclude</a>
+            <a href="#precedence">Evaluation Precedence</a>
+            <a href="#blacklist">Global Blacklist</a>
+        </aside>
+    </div>
+
+    <footer class="footer">
+        <span>Zenmonkey — GPL-3.0 License</span>
+        <span><a href="https://github.com/zenmonkey-ext/zenmonkey">GitHub</a></span>
+    </footer>
+</body>
+</html>

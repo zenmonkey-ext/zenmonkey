@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en" data-docs-root="../">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>GM_* &amp; GM.* APIs — Zenmonkey Docs</title>
+    <link rel="icon" type="image/png" href="../assets/icon-128.png">
+    <link rel="stylesheet" href="../styles.css">
+    <script type="module" src="../assets/docs-app.bundle.js"></script>
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="topbar-left">
+                <button class="drawer-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" data-drawer-toggle>☰</button>
+                <a class="brand" href="../index.html">
+                    <img src="../assets/icon-128.png" alt="Zenmonkey">
+                    <span>Zenmonkey</span>
+                </a>
+            </div>
+            <div class="topbar-right">
+                <nav class="nav-links" aria-label="Primary">
+                    <a href="../index.html">Home</a>
+                    <a href="../guide/getting-started.html">Guide</a>
+                    <a class="is-active" href="./gm-apis.html">API</a>
+                    <a href="https://github.com/zenmonkey-ext/zenmonkey">GitHub</a>
+                </nav>
+                <button class="search-btn" type="button" data-search-open>
+                    <span>Search docs...</span>
+                    <kbd class="search-kbd">Ctrl K</kbd>
+                </button>
+                <button class="theme-btn" type="button" data-theme-toggle>Dark</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="docs-shell">
+        <aside class="docs-sidebar" data-docs-sidebar aria-label="Documentation">
+            <div class="sidebar-group">
+                <div class="sidebar-group-title">Guide</div>
+                <a class="sidebar-link" href="../guide/getting-started.html">Getting Started</a>
+                <a class="sidebar-link" href="../guide/metadata.html">Metadata Block</a>
+                <a class="sidebar-link" href="../guide/matching.html">URL Matching &amp; Blacklist</a>
+                <a class="sidebar-link" href="../guide/templates.html">Template Placeholders</a>
+                <a class="sidebar-link" href="../guide/settings.html">Settings &amp; Permissions</a>
+            </div>
+            <div class="sidebar-group">
+                <div class="sidebar-group-title">API Reference</div>
+                <a class="sidebar-link is-active" href="./gm-apis.html">GM_* &amp; GM.* APIs</a>
+                <a class="sidebar-link" href="./window-grants.html">window.* &amp; unsafeWindow</a>
+            </div>
+        </aside>
+
+        <main class="doc-article">
+            <h1>GM_* &amp; GM.* APIs</h1>
+            <p class="doc-lead">Declare required APIs via <code>@grant</code>. Use classic <code>GM_*</code> functions or Promise-based <code>GM.*</code> methods (or <code>@grant GM</code> for the full namespace).</p>
+
+            <h2 id="info-log">Info &amp; Logging</h2>
+            <div class="api-sig">GM_info / GM.info &nbsp;|&nbsp; GM_log(...args) / GM.log(...args)</div>
+            <p><code>GM_info</code> is available even with <code>@grant none</code> (unless disabled in Settings). It exposes <code>script</code> metadata, <code>scriptHandler</code> (<code>"Zenmonkey"</code>), <code>version</code>, <code>platform</code>, and <code>scriptMetaStr</code>.</p>
+<pre data-cm-example data-title="info-and-log.user.js" data-lang="js"><code>// ==UserScript==
+// @name         Info &amp; Log Demo
+// @match        https://example.com/*
+// @grant        GM_log
+// ==/UserScript==
+
+GM_log("Running:", GM_info.script.name, "v" + GM_info.script.version);</code></pre>
+
+            <h2 id="storage">Storage &amp; Change Listeners</h2>
+            <div class="api-sig">GM_getValue(key, defaultVal) · GM_getValues(keysOrDefaults) · GM_setValue(key, val) · GM_setValues(obj) · GM_deleteValue(key) · GM_deleteValues(keys) · GM_listValues()</div>
+            <div class="api-sig">GM_addValueChangeListener(key, (name, oldVal, newVal, remote) =&gt; void) · GM_removeValueChangeListener(id)</div>
+            <p>Values are persisted in <code>browser.storage.local</code> per script and synchronized across tabs.</p>
+<pre data-cm-example data-title="storage-demo.user.js" data-lang="js"><code>// ==UserScript==
+// @name         Storage Sync Demo
+// @match        https://example.com/*
+// @grant        GM.getValue
+// @grant        GM.setValue
+// @grant        GM_addValueChangeListener
+// ==/UserScript==
+
+GM_addValueChangeListener("theme", (name, oldVal, newVal, remote) =&gt; {
+    console.log({ name, oldVal, newVal, remote });
+});
+
+const current = await GM.getValue("theme", "moss");
+await GM.setValue("theme", current);</code></pre>
+
+            <h2 id="network">Network (GM_xmlhttpRequest &amp; GM_download)</h2>
+            <div class="api-sig">GM_xmlhttpRequest(details) → { abort() } &nbsp;|&nbsp; GM_download(urlOrDetails, filename?) → { abort() }</div>
+            <p>Perform cross-origin HTTP requests bypassing page CORS, with support for <code>method</code>, <code>headers</code>, <code>data</code>, <code>responseType</code> (<code>"text"</code>, <code>"json"</code>, <code>"blob"</code>, <code>"arraybuffer"</code>), <code>timeout</code>, and progress/load callbacks.</p>
+<pre data-cm-example data-title="xhr-and-download.user.js" data-lang="js"><code>// ==UserScript==
+// @name         XHR Demo
+// @match        https://example.com/*
+// @grant        GM_xmlhttpRequest
+// ==/UserScript==
+
+GM_xmlhttpRequest({
+    method: "GET",
+    url: "https://api.github.com/repos/zenmonkey-ext/zenmonkey",
+    responseType: "json",
+    onload(res) {
+        console.log("Stars:", res.response?.stargazers_count);
+    },
+    onerror(err) {
+        console.error("Request failed", err);
+    },
+});</code></pre>
+
+            <h2 id="dom">DOM &amp; Styling (GM_addStyle &amp; GM_addElement)</h2>
+            <div class="api-sig">GM_addStyle(css, { origin?: "USER" | "AUTHOR" }) &nbsp;|&nbsp; GM_addElement(parent?, tag, attributes)</div>
+            <p>Pass <code>{ origin: "USER" }</code> or <code>{ origin: "AUTHOR" }</code> to <code>GM_addStyle</code> to inject via <code>browser.scripting.insertCSS</code> and receive an idempotent <code>remove()</code> handle.</p>
+<pre data-cm-example data-title="dom-style.user.js" data-lang="js"><code>// ==UserScript==
+// @name         Style &amp; Element Demo
+// @match        https://example.com/*
+// @grant        GM_addStyle
+// @grant        GM_addElement
+// ==/UserScript==
+
+const sheet = GM_addStyle("body { accent-color: #4a6b53; }", { origin: "USER" });
+GM_addElement(document.body, "div", { class: "zm-banner", textContent: "Zenmonkey active" });
+// Later: sheet.remove();</code></pre>
+
+            <h2 id="tabs-notifications">Tabs &amp; Notifications</h2>
+            <div class="api-sig">GM_openInTab(url, options?) → { close(), closed, onclose } &nbsp;|&nbsp; GM_notification(optionsOrText, title?, image?, onclick?)</div>
+<pre data-cm-example data-title="tabs-notify.user.js" data-lang="js"><code>// ==UserScript==
+// @name         Tabs &amp; Notifications
+// @match        https://example.com/*
+// @grant        GM_openInTab
+// @grant        GM_notification
+// ==/UserScript==
+
+const tab = GM_openInTab("https://example.com/", { active: false, insert: true });
+tab.onclose = () =&gt; {
+    GM_notification({ title: "Zenmonkey", text: "Opened tab was closed." });
+};</code></pre>
+
+            <h2 id="cookies">Cookies (GM_cookie)</h2>
+            <div class="api-sig">GM_cookie.list(details, cb?) · GM_cookie.set(details, cb?) · GM_cookie.delete(details, cb?)</div>
+            <p>Works with both callbacks and Promises (<code>GM.cookie.list(...)</code>). Access to <code>httpOnly</code> cookies requires enabling the setting in <strong>Dashboard → Settings</strong>.</p>
+
+            <h2 id="menu-clipboard">Menu Commands &amp; Clipboard</h2>
+            <div class="api-sig">GM_registerMenuCommand(title, onClick, options?) → id &nbsp;|&nbsp; GM_unregisterMenuCommand(id) &nbsp;|&nbsp; GM_setClipboard(data, mimeType?)</div>
+<pre data-cm-example data-title="menu-clipboard.user.js" data-lang="js"><code>// ==UserScript==
+// @name         Menu &amp; Clipboard
+// @match        https://example.com/*
+// @grant        GM_registerMenuCommand
+// @grant        GM_setClipboard
+// ==/UserScript==
+
+GM_registerMenuCommand("Copy Page URL", () =&gt; {
+    GM_setClipboard(location.href, "text/plain");
+});</code></pre>
+
+            <h2 id="resources">Resources (@resource)</h2>
+            <div class="api-sig">GM_getResourceText(name) → string &nbsp;|&nbsp; GM_getResourceURL(name, isBlobUrl?) → string</div>
+            <p>Reads pre-fetched assets declared with <code>@resource name url</code> as decoded text, Data URL, or Blob URL.</p>
+
+            <nav class="pager" aria-label="Pagination">
+                <a class="pager-link" href="../guide/settings.html">
+                    <span class="pager-dir">Previous</span>
+                    <span class="pager-label">← Settings &amp; Permissions</span>
+                </a>
+                <a class="pager-link is-next" href="./window-grants.html">
+                    <span class="pager-dir">Next</span>
+                    <span class="pager-label">window.* &amp; unsafeWindow →</span>
+                </a>
+            </nav>
+        </main>
+
+        <aside class="toc" aria-label="On this page">
+            <div class="toc-title">On this page</div>
+            <a href="#info-log">Info &amp; Logging</a>
+            <a href="#storage">Storage &amp; Listeners</a>
+            <a href="#network">Network (XHR &amp; Download)</a>
+            <a href="#dom">DOM &amp; Styling</a>
+            <a href="#tabs-notifications">Tabs &amp; Notifications</a>
+            <a href="#cookies">Cookies</a>
+            <a href="#menu-clipboard">Menu &amp; Clipboard</a>
+            <a href="#resources">Resources</a>
+        </aside>
+    </div>
+
+    <footer class="footer">
+        <span>Zenmonkey — GPL-3.0 License</span>
+        <span><a href="https://github.com/zenmonkey-ext/zenmonkey">GitHub</a></span>
+    </footer>
+</body>
+</html>

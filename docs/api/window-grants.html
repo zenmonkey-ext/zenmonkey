@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en" data-docs-root="../">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>window.* &amp; unsafeWindow — Zenmonkey Docs</title>
+    <link rel="icon" type="image/png" href="../assets/icon-128.png">
+    <link rel="stylesheet" href="../styles.css">
+    <script type="module" src="../assets/docs-app.bundle.js"></script>
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="topbar-left">
+                <button class="drawer-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" data-drawer-toggle>☰</button>
+                <a class="brand" href="../index.html">
+                    <img src="../assets/icon-128.png" alt="Zenmonkey">
+                    <span>Zenmonkey</span>
+                </a>
+            </div>
+            <div class="topbar-right">
+                <nav class="nav-links" aria-label="Primary">
+                    <a href="../index.html">Home</a>
+                    <a href="../guide/getting-started.html">Guide</a>
+                    <a class="is-active" href="./gm-apis.html">API</a>
+                    <a href="https://github.com/zenmonkey-ext/zenmonkey">GitHub</a>
+                </nav>
+                <button class="search-btn" type="button" data-search-open>
+                    <span>Search docs...</span>
+                    <kbd class="search-kbd">Ctrl K</kbd>
+                </button>
+                <button class="theme-btn" type="button" data-theme-toggle>Dark</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="docs-shell">
+        <aside class="docs-sidebar" data-docs-sidebar aria-label="Documentation">
+            <div class="sidebar-group">
+                <div class="sidebar-group-title">Guide</div>
+                <a class="sidebar-link" href="../guide/getting-started.html">Getting Started</a>
+                <a class="sidebar-link" href="../guide/metadata.html">Metadata Block</a>
+                <a class="sidebar-link" href="../guide/matching.html">URL Matching &amp; Blacklist</a>
+                <a class="sidebar-link" href="../guide/templates.html">Template Placeholders</a>
+                <a class="sidebar-link" href="../guide/settings.html">Settings &amp; Permissions</a>
+            </div>
+            <div class="sidebar-group">
+                <div class="sidebar-group-title">API Reference</div>
+                <a class="sidebar-link" href="./gm-apis.html">GM_* &amp; GM.* APIs</a>
+                <a class="sidebar-link is-active" href="./window-grants.html">window.* &amp; unsafeWindow</a>
+            </div>
+        </aside>
+
+        <main class="doc-article">
+            <h1>window.* &amp; unsafeWindow</h1>
+            <p class="doc-lead">Special window-level grants for accessing the page context, closing/focusing the current tab, and reacting to SPA route changes.</p>
+
+            <h2 id="unsafe-window">unsafeWindow</h2>
+            <p>When <code>@grant unsafeWindow</code> is declared, <code>unsafeWindow</code> exposes the underlying page <code>window</code> object (using <code>window.wrappedJSObject</code> on Firefox when available).</p>
+
+            <h2 id="close-focus">window.close &amp; window.focus</h2>
+            <ul>
+                <li><code>@grant window.close</code> — Allows <code>window.close()</code> to close the script's current tab via <code>browser.tabs.remove</code>, even if the tab was not opened by JavaScript.</li>
+                <li><code>@grant window.focus</code> — Allows <code>window.focus()</code> to activate the tab and focus its browser window.</li>
+            </ul>
+<pre data-cm-example data-title="window-tab-control.user.js" data-lang="js"><code>// ==UserScript==
+// @name         Tab Control Demo
+// @match        https://example.com/done*
+// @grant        window.focus
+// @grant        window.close
+// ==/UserScript==
+
+window.focus();
+setTimeout(() =&gt; window.close(), 3000);</code></pre>
+
+            <h2 id="onurlchange">window.onurlchange</h2>
+            <p>When <code>@grant window.onurlchange</code> is declared, Zenmonkey initializes <code>window.onurlchange = null</code> and monitors <code>popstate</code>, <code>hashchange</code>, and <code>tabs.onUpdated</code> URL transitions (ideal for single-page apps like YouTube or GitHub).</p>
+<pre data-cm-example data-title="spa-urlchange.user.js" data-lang="js"><code>// ==UserScript==
+// @name         SPA Route Watcher
+// @match        https://github.com/*
+// @grant        window.onurlchange
+// ==/UserScript==
+
+if (window.onurlchange === null) {
+    window.addEventListener("urlchange", (info) =&gt; {
+        console.log("Navigated to:", info.url);
+    });
+}
+
+// Or assign directly:
+// window.onurlchange = ({ url }) =&gt; console.log("New URL:", url);</code></pre>
+
+            <nav class="pager" aria-label="Pagination">
+                <a class="pager-link" href="./gm-apis.html">
+                    <span class="pager-dir">Previous</span>
+                    <span class="pager-label">← GM_* &amp; GM.* APIs</span>
+                </a>
+            </nav>
+        </main>
+
+        <aside class="toc" aria-label="On this page">
+            <div class="toc-title">On this page</div>
+            <a href="#unsafe-window">unsafeWindow</a>
+            <a href="#close-focus">window.close &amp; window.focus</a>
+            <a href="#onurlchange">window.onurlchange</a>
+        </aside>
+    </div>
+
+    <footer class="footer">
+        <span>Zenmonkey — GPL-3.0 License</span>
+        <span><a href="https://github.com/zenmonkey-ext/zenmonkey">GitHub</a></span>
+    </footer>
+</body>
+</html>
