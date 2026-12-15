@@ -11,6 +11,16 @@ import {
 
 const active = new Map();
 const byDownloadId = new Map();
+const platformState = { os: undefined };
+
+async function isFirefoxAndroid() {
+    if (!browser.runtime.getURL("").startsWith("moz-extension://")) return false;
+    if (platformState.os === undefined && typeof browser.runtime.getPlatformInfo === "function") {
+        const info = await browser.runtime.getPlatformInfo().catch(() => {});
+        platformState.os = info?.os ?? "";
+    }
+    return platformState.os === "android";
+}
 
 function concatBytes(chunks) {
     let totalLength = 0;
@@ -83,7 +93,7 @@ function finishBrowserDownload(item, state, errorCode) {
 
 async function saveWithBrowserDownloads({ item, downloadUrl, name, saveAs, conflictAction }) {
     const options = { url: downloadUrl, filename: name };
-    if (saveAs !== undefined) options.saveAs = Boolean(saveAs);
+    if (saveAs !== undefined && !await isFirefoxAndroid()) options.saveAs = Boolean(saveAs);
     if (conflictAction !== undefined) options.conflictAction = conflictAction;
 
     const waiter = Promise.withResolvers();
