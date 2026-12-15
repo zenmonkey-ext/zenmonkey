@@ -9,8 +9,8 @@
 </p>
 
 <p align="center">
-  <a href="./docs/index.html">Documentation (GitHub Pages)</a> ·
-  <a href="./docs/docs.html">API &amp; Metadata Reference</a> ·
+  <a href="https://zenmonkey-ext.github.io/">Documentation (GitHub Pages)</a> ·
+  <a href="https://zenmonkey-ext.github.io/docs.html">API &amp; Metadata Reference</a> ·
   <a href="./PRIVACY.md">Privacy Policy</a> ·
   <a href="./LICENSE">GPL-3.0 License</a>
 </p>
@@ -69,7 +69,7 @@ bun test
 
 ## Documentation
 
-Full documentation for metadata directives, match patterns, global blacklist, `GM_*` / `GM.*` APIs, and template placeholders is available in [`docs/docs.html`](./docs/docs.html) and published via GitHub Pages at [`https://zenmonkey-ext.github.io/zenmonkey/`](https://zenmonkey-ext.github.io/zenmonkey/).
+Full documentation for metadata directives, match patterns, global blacklist, `GM_*` / `GM.*` APIs, and template placeholders is available at [`https://zenmonkey-ext.github.io/`](https://zenmonkey-ext.github.io/) (source in [`docs/`](./docs/)).
 
 ## License
 
