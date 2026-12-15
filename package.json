@@ -18,7 +18,6 @@
     "build": "bun scripts/build-gm-runtime.mjs",
     "build:firefox": "bun scripts/build-gm-runtime.mjs --target=firefox --out-dir=dist",
     "build:chrome": "bun scripts/build-gm-runtime.mjs --target=chrome --out-dir=dist",
-    "build:docs": "bun scripts/build-docs.mjs",
     "package": "bun scripts/package.mjs",
     "package:firefox": "bun scripts/package.mjs --target=firefox",
     "package:chrome": "bun scripts/package.mjs --target=chrome",

@@ -69,7 +69,7 @@ bun test
 
 ## Documentation
 
-Full documentation for metadata directives, match patterns, global blacklist, `GM_*` / `GM.*` APIs, and template placeholders is available at [`https://zenmonkey-ext.github.io/`](https://zenmonkey-ext.github.io/) (source in [`docs/`](./docs/)).
+Full documentation for metadata directives, match patterns, global blacklist, `GM_*` / `GM.*` APIs, and template placeholders is available at [`https://zenmonkey-ext.github.io/`](https://zenmonkey-ext.github.io/) ([docs repository](https://github.com/zenmonkey-ext/zenmonkey-ext.github.io)).
 
 ## License
 
