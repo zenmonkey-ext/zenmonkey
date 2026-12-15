@@ -72,7 +72,7 @@ export default async function createGM({ token, bridgeId, info, grants = [], win
         if (typeof parentOrTag === "string") return utils.element(win, messages, undefined, parentOrTag, tagOrAttributes);
         return utils.element(win, messages, parentOrTag, tagOrAttributes, attributes);
     };
-    const gmSetClipboard = (data, infoOrMimeType, cb) => {
+    const gmSetClipboardAsync = (data, infoOrMimeType, cb) => {
         const isObject = infoOrMimeType && typeof infoOrMimeType === "object";
         const mimeType = isObject
             ? infoOrMimeType.mimetype ?? infoOrMimeType.type ?? "text/plain"
@@ -92,6 +92,9 @@ export default async function createGM({ token, bridgeId, info, grants = [], win
                 onError?.(error);
                 throw error;
             });
+    };
+    const gmSetClipboard = (data, infoOrMimeType, cb) => {
+        gmSetClipboardAsync(data, infoOrMimeType, cb).catch(() => {});
     };
     const gmLog = (...args) => {
         console.log(...args);
@@ -122,9 +125,9 @@ export default async function createGM({ token, bridgeId, info, grants = [], win
         getResourceText: async (name) => resources.getText(name),
         getResourceURL: async (name, isBlobUrl) => resources.getURL(name, isBlobUrl),
         notification: async (textOrOptions, title, image, onclick) => notifications.show(textOrOptions, title, image, onclick),
-        setClipboard: (data, infoOrMimeType, cb) => gmSetClipboard(data, infoOrMimeType, cb),
+        setClipboard: (data, infoOrMimeType, cb) => gmSetClipboardAsync(data, infoOrMimeType, cb),
         xmlHttpRequest: (details) => xhr.request(details),
-        download: (urlOrOptions, name) => downloader.download(urlOrOptions, name),
+        download: (urlOrOptions, name) => downloader.downloadAsync(urlOrOptions, name),
     };
 
     const hasWindowGrant = grantSet.has("window.close") || grantSet.has("window.focus") || grantSet.has("window.onurlchange");

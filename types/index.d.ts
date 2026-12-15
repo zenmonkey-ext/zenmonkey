@@ -446,14 +446,14 @@ declare global {
         onclick?: () => void,
     ): { remove: () => void };
 
-    /** Write text or typed data to the clipboard. */
-    function GM_setClipboard(data: string, infoOrMimeType?: string | ZMClipboardOptions, cb?: () => void): Promise<void>;
+    /** Write text or typed data to the clipboard (uses callbacks; use `GM.setClipboard` for a Promise). */
+    function GM_setClipboard(data: string, infoOrMimeType?: string | ZMClipboardOptions, cb?: () => void): void;
 
     /** Perform a cross-origin HTTP request. */
     function GM_xmlhttpRequest<T = unknown>(details: ZMRequestDetails<T>): ZMRequestHandle;
 
-    /** Download a URL or `Blob` to the user's Downloads folder. */
-    function GM_download(urlOrDetails: string | Blob | ZMDownloadDetails, name?: string): ZMDownloadHandle;
+    /** Download a URL or `Blob` to the user's Downloads folder (uses callbacks; use `GM.download` for a Promise). */
+    function GM_download(urlOrDetails: string | Blob | ZMDownloadDetails, name?: string): ZMRequestHandle;
 
     /** Register or dynamically update a command in the Zenmonkey popup menu. */
     function GM_registerMenuCommand(

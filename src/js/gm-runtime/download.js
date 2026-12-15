@@ -63,7 +63,7 @@ export function createDownload({ messages, xhr, win, location, downloadMode = "b
         }
     });
 
-    function download(urlOrOptions, nameArg) {
+    function download(urlOrOptions, nameArg, asPromise = false) {
         const isDirectBlob = typeof safeBlob === "function" && urlOrOptions instanceof safeBlob;
         const details = typeof urlOrOptions === "string" || isDirectBlob
             ? { url: urlOrOptions, name: nameArg }
@@ -142,6 +142,7 @@ export function createDownload({ messages, xhr, win, location, downloadMode = "b
         };
 
         const attachPromise = (control) => {
+            if (!asPromise) return { abort: control.abort.bind(control) };
             donePromise.abort = control.abort.bind(control);
             return donePromise;
         };
@@ -243,5 +244,8 @@ export function createDownload({ messages, xhr, win, location, downloadMode = "b
         });
     }
 
-    return { download };
+    return {
+        download: (urlOrOptions, nameArg) => download(urlOrOptions, nameArg, false),
+        downloadAsync: (urlOrOptions, nameArg) => download(urlOrOptions, nameArg, true),
+    };
 }
