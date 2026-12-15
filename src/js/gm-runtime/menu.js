@@ -9,8 +9,13 @@ export function createMenu({ messages }) {
         register(caption, onClick, options) {
             const label = String(caption ?? "");
             const id = options?.id === undefined ? label : String(options.id);
+            const hasCallback = typeof onClick === "function";
 
-            callbacks.set(id, typeof onClick === "function" ? onClick : undefined);
+            if (hasCallback) {
+                callbacks.set(id, onClick);
+            } else if (!callbacks.has(id)) {
+                callbacks.set(id, undefined);
+            }
 
             const command = safeNullObject({
                 id,

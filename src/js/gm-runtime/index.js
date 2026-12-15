@@ -72,8 +72,26 @@ export default async function createGM({ token, bridgeId, info, grants = [], win
         if (typeof parentOrTag === "string") return utils.element(win, messages, undefined, parentOrTag, tagOrAttributes);
         return utils.element(win, messages, parentOrTag, tagOrAttributes, attributes);
     };
-    const gmSetClipboard = (data, mimeType) => {
-        messages.send({ type: "setClipboard", data, mimeType });
+    const gmSetClipboard = (data, infoOrMimeType, cb) => {
+        const isObject = infoOrMimeType && typeof infoOrMimeType === "object";
+        const mimeType = isObject
+            ? infoOrMimeType.mimetype ?? infoOrMimeType.type ?? "text/plain"
+            : infoOrMimeType ?? "text/plain";
+        const onSuccess = isObject ? infoOrMimeType.onSuccess : undefined;
+        const onError = isObject ? infoOrMimeType.onError : undefined;
+
+        return messages.send({ type: "setClipboard", data, mimeType })
+            .then((result) => {
+                if (result?.ok === false) {
+                    throw new Error(result.error ?? "Clipboard write failed");
+                }
+                onSuccess?.();
+                if (typeof cb === "function") cb();
+            })
+            .catch((error) => {
+                onError?.(error);
+                throw error;
+            });
     };
     const gmLog = (...args) => {
         console.log(...args);
@@ -104,7 +122,7 @@ export default async function createGM({ token, bridgeId, info, grants = [], win
         getResourceText: async (name) => resources.getText(name),
         getResourceURL: async (name, isBlobUrl) => resources.getURL(name, isBlobUrl),
         notification: async (textOrOptions, title, image, onclick) => notifications.show(textOrOptions, title, image, onclick),
-        setClipboard: async (data, mimeType) => gmSetClipboard(data, mimeType),
+        setClipboard: (data, infoOrMimeType, cb) => gmSetClipboard(data, infoOrMimeType, cb),
         xmlHttpRequest: (details) => xhr.request(details),
         download: (urlOrOptions, name) => downloader.download(urlOrOptions, name),
     };

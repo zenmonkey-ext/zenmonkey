@@ -242,20 +242,36 @@ export interface ZMRequestHandle {
 }
 
 /**
+ * Options for `GM_setClipboard` and `GM.setClipboard`.
+ */
+export interface ZMClipboardOptions {
+    type?: string;
+    mimetype?: string;
+    onSuccess?: () => void;
+    onError?: (error: Error) => void;
+}
+
+/**
  * Options for `GM_download` and `GM.download`.
  */
 export interface ZMDownloadDetails {
-    url: string;
+    url: string | Blob;
     name: string;
     headers?: Record<string, string>;
     saveAs?: boolean;
     timeout?: number;
     conflictAction?: "uniquify" | "overwrite" | "prompt";
-    onload?: () => void;
-    onerror?: (error: { error: string; details?: unknown }) => void;
+    onload?: (response?: ZMRequestResponse) => void;
+    onerror?: (error: { error?: string; statusText?: string; details?: unknown }) => void;
     onprogress?: (progress: ZMProgressResponse) => void;
     ontimeout?: () => void;
+    onabort?: () => void;
 }
+
+/**
+ * Handle returned by `GM_download` and `GM.download`, supporting both `abort()` and `Promise` awaiting.
+ */
+export interface ZMDownloadHandle extends ZMRequestHandle, PromiseLike<ZMRequestResponse | void> {}
 
 /**
  * Cookie representation returned by `GM_cookie.list`.
@@ -351,7 +367,7 @@ export interface ZMNamespace {
     ) => Promise<HTMLElement>;
     addStyle: (css: string, options?: ZMStyleOptions) => Promise<ZMStyleHandle>;
     openInTab: (url: string, options?: ZMOpenInTabOptions | boolean) => Promise<ZMOpenedTab>;
-    registerMenuCommand: (title: string, onClick: (event?: Event) => void, options?: ZMMenuCommandOptions) => Promise<string>;
+    registerMenuCommand: (title: string, onClick?: (event?: Event) => void, options?: ZMMenuCommandOptions) => Promise<string>;
     unregisterMenuCommand: (idOrTitle: string) => Promise<void>;
     getResourceText: (name: string) => Promise<string>;
     getResourceURL: (name: string, isBlobUrl?: boolean) => Promise<string>;
@@ -361,9 +377,9 @@ export interface ZMNamespace {
         image?: string,
         onclick?: () => void,
     ) => Promise<{ remove: () => void }>;
-    setClipboard: (data: string, mimeType?: string) => Promise<void>;
+    setClipboard: (data: string, infoOrMimeType?: string | ZMClipboardOptions, cb?: () => void) => Promise<void>;
     xmlHttpRequest: <T = unknown>(details: ZMRequestDetails<T>) => ZMRequestHandle;
-    download: (urlOrDetails: string | ZMDownloadDetails, name?: string) => ZMRequestHandle;
+    download: (urlOrDetails: string | Blob | ZMDownloadDetails, name?: string) => ZMDownloadHandle;
 }
 
 declare global {
@@ -431,18 +447,18 @@ declare global {
     ): { remove: () => void };
 
     /** Write text or typed data to the clipboard. */
-    function GM_setClipboard(data: string, mimeType?: string): void;
+    function GM_setClipboard(data: string, infoOrMimeType?: string | ZMClipboardOptions, cb?: () => void): Promise<void>;
 
     /** Perform a cross-origin HTTP request. */
     function GM_xmlhttpRequest<T = unknown>(details: ZMRequestDetails<T>): ZMRequestHandle;
 
-    /** Download a file to the user's Downloads folder. */
-    function GM_download(urlOrDetails: string | ZMDownloadDetails, name?: string): ZMRequestHandle;
+    /** Download a URL or `Blob` to the user's Downloads folder. */
+    function GM_download(urlOrDetails: string | Blob | ZMDownloadDetails, name?: string): ZMDownloadHandle;
 
-    /** Register a command in the Zenmonkey popup menu. */
+    /** Register or dynamically update a command in the Zenmonkey popup menu. */
     function GM_registerMenuCommand(
         title: string,
-        onClick: (event?: Event) => void,
+        onClick?: (event?: Event) => void,
         options?: ZMMenuCommandOptions,
     ): string;
 

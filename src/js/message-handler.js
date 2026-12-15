@@ -194,19 +194,23 @@ const handlers = {
         const { data } = message;
         const mimeType = message.mimeType ?? "text/plain";
 
-        if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
-            if (mimeType === "text/plain") {
-                await navigator.clipboard.writeText(data);
-                return;
+        try {
+            if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+                if (mimeType === "text/plain") {
+                    await navigator.clipboard.writeText(data);
+                } else {
+                    await navigator.clipboard.write([
+                        new ClipboardItem({ [mimeType]: new Blob([data], { type: mimeType }) }),
+                    ]);
+                }
+                return { ok: true };
             }
 
-            await navigator.clipboard.write([
-                new ClipboardItem({ [mimeType]: new Blob([data], { type: mimeType }) }),
-            ]);
-            return;
+            await postToOffscreen({ type: "setClipboard", data, mimeType });
+            return { ok: true };
+        } catch (error) {
+            return { ok: false, error: error instanceof Error ? error.message : String(error) };
         }
-
-        await postToOffscreen({ type: "setClipboard", data, mimeType });
     },
 };
 

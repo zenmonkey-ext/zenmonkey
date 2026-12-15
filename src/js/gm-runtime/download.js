@@ -64,11 +64,33 @@ export function createDownload({ messages, xhr, win, location, downloadMode = "b
     });
 
     function download(urlOrOptions, nameArg) {
-        const details = typeof urlOrOptions === "string"
+        const isDirectBlob = typeof safeBlob === "function" && urlOrOptions instanceof safeBlob;
+        const details = typeof urlOrOptions === "string" || isDirectBlob
             ? { url: urlOrOptions, name: nameArg }
             : { ...urlOrOptions };
-        if (typeof details.url !== "string" || !details.url) throw new Error("GM_download requires a url");
-        if (typeof details.name !== "string" || !details.name) throw new Error("GM_download requires a name");
+
+        const isSourceBlob = typeof safeBlob === "function" && details.url instanceof safeBlob;
+        let tempBlobUrl;
+        if (isSourceBlob) {
+            tempBlobUrl = safeCreateObjectURL(details.url);
+            details.url = tempBlobUrl;
+        }
+
+        const revokeTempBlob = () => {
+            if (!tempBlobUrl) return;
+            const toRevoke = tempBlobUrl;
+            tempBlobUrl = undefined;
+            safeSetTimeout(() => safeRevokeObjectURL(toRevoke), 1000);
+        };
+
+        if (typeof details.url !== "string" || !details.url) {
+            revokeTempBlob();
+            throw new Error("GM_download requires a url");
+        }
+        if (typeof details.name !== "string" || !details.name) {
+            revokeTempBlob();
+            throw new Error("GM_download requires a name");
+        }
 
         const url = new safeURL(details.url, location.href).href;
         const parsed = new safeURL(url);
@@ -76,9 +98,57 @@ export function createDownload({ messages, xhr, win, location, downloadMode = "b
         const advanced = details.saveAs !== undefined || details.conflictAction !== undefined || details.name.includes("/") || details.name.includes("\\");
         const browserMode = downloadMode !== "native" && (!local || advanced);
 
+        const { promise: donePromise, resolve: resolveDone, reject: rejectDone } = Promise.withResolvers();
+        donePromise.catch(() => {});
+
+        const originalOnLoad = details.onload;
+        const originalOnError = details.onerror;
+        const originalOnAbort = details.onabort;
+        const originalOnTimeout = details.ontimeout;
+        const originalOnLoadEnd = details.onloadend;
+
+        let settled = false;
+        details.onload = (resp) => {
+            originalOnLoad?.(resp);
+            if (!settled) {
+                settled = true;
+                resolveDone(resp);
+            }
+        };
+        details.onerror = (resp) => {
+            originalOnError?.(resp);
+            if (!settled) {
+                settled = true;
+                rejectDone(new Error(resp?.statusText || resp?.error || "Download failed"));
+            }
+        };
+        details.onabort = (resp) => {
+            originalOnAbort?.(resp);
+            if (!settled) {
+                settled = true;
+                rejectDone(new Error("Download aborted"));
+            }
+        };
+        details.ontimeout = (resp) => {
+            originalOnTimeout?.(resp);
+            if (!settled) {
+                settled = true;
+                rejectDone(new Error("Download timed out"));
+            }
+        };
+        details.onloadend = (resp) => {
+            revokeTempBlob();
+            originalOnLoadEnd?.(resp);
+        };
+
+        const attachPromise = (control) => {
+            donePromise.abort = control.abort.bind(control);
+            return donePromise;
+        };
+
         if (!browserMode) {
             if (!local) {
-                return xhr.request({
+                return attachPromise(xhr.request({
                     ...details,
                     url,
                     responseType: "blob",
@@ -90,7 +160,7 @@ export function createDownload({ messages, xhr, win, location, downloadMode = "b
                             details.onerror?.(resp);
                         }
                     },
-                });
+                }));
             }
             const control = { aborted: false };
             (async () => {
@@ -111,7 +181,7 @@ export function createDownload({ messages, xhr, win, location, downloadMode = "b
                     details.onloadend?.({ status: 0, statusText: String(error), readyState: 4, context: details.context });
                 }
             })();
-            return {
+            return attachPromise({
                 abort() {
                     if (control.aborted) return;
                     control.aborted = true;
@@ -120,7 +190,7 @@ export function createDownload({ messages, xhr, win, location, downloadMode = "b
                     details.onabort?.(response);
                     details.onloadend?.(response);
                 },
-            };
+            });
         }
 
         const requestId = shortid();
@@ -164,13 +234,13 @@ export function createDownload({ messages, xhr, win, location, downloadMode = "b
             details.onerror?.({ status: 0, readyState: 4, context: details.context });
             details.onloadend?.({ status: 0, readyState: 4, context: details.context });
         });
-        return {
+        return attachPromise({
             abort() {
                 if (state.finished) return;
                 if (state.nativeControl) state.nativeControl.abort();
                 else send("downloadAbort").catch(() => {});
             },
-        };
+        });
     }
 
     return { download };
