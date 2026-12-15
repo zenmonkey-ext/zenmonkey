@@ -1,0 +1,60 @@
+{
+    "$schema": "https://www.schemastore.org/webextension.json",
+
+    "manifest_version": 3,
+    "name": "Zenmonkey",
+    "author": "hdyzen",
+    "version": "1.0.0",
+    "description": "A modern Manifest V3 userscript manager for Firefox and Chrome.",
+
+    "icons": {
+        "16": "icons/icon-16.png",
+        "48": "icons/icon-48.png",
+        "128": "icons/icon-128.png"
+    },
+
+    "background": {
+        "scripts": ["js/worker.js"],
+        "type": "module"
+    },
+
+    "permissions": [
+        "alarms",
+        "storage",
+        "unlimitedStorage",
+        "tabs",
+        "cookies",
+        "notifications",
+        "clipboardWrite",
+        "declarativeNetRequestWithHostAccess",
+        "downloads",
+        "scripting",
+        "webNavigation"
+    ],
+    "host_permissions": ["<all_urls>"],
+
+    "action": {
+        "default_popup": "popup.html",
+        "default_title": "Zenmonkey",
+        "default_icon": {
+            "16": "icons/icon-16.png",
+            "48": "icons/icon-48.png",
+            "128": "icons/icon-128.png"
+        }
+    },
+
+    "options_ui": {
+        "page": "dashboard.html",
+        "open_in_tab": true
+    },
+
+    "browser_specific_settings": {
+        "gecko": {
+            "id": "zenmonkey@hdyzen",
+            "strict_min_version": "136.0",
+            "data_collection_permissions": {
+                "required": ["none"]
+            }
+        }
+    }
+}

@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    // "checkJs": true,
+    "strict": true,
+    "noImplicitAny": false,
+    "noUnusedParameters": true,
+    "target": "ES2023",
+    "lib": ["ES2025", "ESNext.Iterator", "DOM", "DOM.Iterable"],
+    "types": ["firefox-webext-browser"]
+  },
+  "include": ["src"]
+}

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en" data-ui-booting>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Zenmonkey — Install Userscript</title>
+    <link rel="preload" href="fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="install.css">
+    <script src="js/browser-polyfill.js"></script>
+    <script src="js/ui-boot.js"></script>
+    <script type="module" src="install.js"></script>
+</head>
+<body class="install-page">
+    <div class="install-layout" data-install-layout>
+        <section class="install-code-pane" aria-label="Script source">
+            <div class="install-code-head">
+                <span class="brand install-brand">zenmonkey<span class="brand-dot">.</span></span>
+                <span class="install-code-tag mono" data-install-lines>Loading…</span>
+            </div>
+            <div class="cm-host install-cm-host" data-install-code-host></div>
+        </section>
+
+        <div
+            class="install-splitter"
+            data-install-splitter
+            role="separator"
+            aria-orientation="vertical"
+            aria-label="Resize code and details panels"
+            aria-valuemin="28"
+            aria-valuemax="78"
+            aria-valuenow="58"
+            tabindex="0"
+        ></div>
+
+        <aside class="install-info-pane" aria-label="Script details">
+            <div class="install-info-scroll">
+                <header class="install-head">
+                    <p class="eyebrow mono" data-install-eyebrow>Install Userscript</p>
+                    <div class="install-title-row">
+                        <h1 class="install-title" data-install-name>Loading script…</h1>
+                        <span class="script-version mono" data-install-version hidden></span>
+                    </div>
+                    <p class="install-description" data-install-description hidden></p>
+                </header>
+
+                <dl class="install-meta-list">
+                    <div class="install-meta-item">
+                        <dt class="install-meta-label">URL</dt>
+                        <dd class="install-meta-url mono" data-install-url></dd>
+                    </div>
+
+                    <div class="install-meta-item">
+                        <dt class="install-meta-label">@grant</dt>
+                        <dd class="install-meta-values" data-install-grants></dd>
+                    </div>
+
+                    <div class="install-meta-item">
+                        <dt class="install-meta-label">@match</dt>
+                        <dd class="install-meta-values" data-install-matches></dd>
+                    </div>
+
+                    <div class="install-meta-item">
+                        <dt class="install-meta-label">@include</dt>
+                        <dd class="install-meta-values" data-install-includes></dd>
+                    </div>
+
+                    <div class="install-meta-item">
+                        <dt class="install-meta-label">@connect</dt>
+                        <dd class="install-meta-values" data-install-connects></dd>
+                    </div>
+                </dl>
+            </div>
+
+            <footer class="install-foot">
+                <p class="status mono editor-status" data-install-status role="status" aria-live="polite"></p>
+                <div class="install-actions">
+                    <button class="button button-ghost" type="button" data-install-close>Close</button>
+                    <button class="button button-secondary" type="button" data-install-and-close disabled>Install &amp; Close</button>
+                    <button class="button button-secondary" type="button" data-install-and-edit disabled>Install &amp; Edit</button>
+                    <button class="button button-primary" type="button" data-install-only disabled>Install</button>
+                </div>
+            </footer>
+        </aside>
+    </div>
+</body>
+</html>

@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="en" data-ui-booting>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Zenmonkey — Scripts</title>
+    <link rel="preload" href="fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="dashboard.css">
+    <script src="js/browser-polyfill.js"></script>
+    <script src="js/ui-boot.js"></script>
+    <script type="module" src="dashboard.js"></script>
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to scripts</a>
+
+    <div class="shell" data-shell>
+        <aside class="rail">
+            <div class="rail-head">
+                <a class="brand" href="dashboard.html">zenmonkey<span class="brand-dot">.</span></a>
+                <button class="rail-toggle" type="button" data-rail-toggle aria-label="Collapse sidebar" aria-expanded="true" title="Collapse sidebar">
+                    <svg class="rail-toggle-icon" viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="2" y="2.5" width="12" height="11" rx="2" />
+                        <path d="M6 2.5v11M10.5 6 8.5 8l2 2" />
+                    </svg>
+                </button>
+            </div>
+
+            <nav class="nav" aria-label="Sections">
+                <a class="nav-link is-active" href="#library" data-nav="library" aria-current="page" title="Scripts">
+                    <svg class="nav-icon" viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M5.5 4.5 2.2 8l3.3 3.5M10.5 4.5 13.8 8l-3.3 3.5M9 3.5 7 12.5" />
+                    </svg>
+                    <span class="nav-text">Scripts</span>
+                    <span class="nav-count mono" data-nav-count>0</span>
+                </a>
+                <a class="nav-link" href="#trash" data-nav="trash" title="Trash">
+                    <svg class="nav-icon" viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M2.5 4.2h11M6 4.2V2.7a.7.7 0 0 1 .7-.7h2.6a.7.7 0 0 1 .7.7v1.5M4.2 4.2l.6 8.5a1 1 0 0 0 1 .9h4.4a1 1 0 0 0 1-.9l.6-8.5" />
+                    </svg>
+                    <span class="nav-text">Trash</span>
+                    <span class="nav-count mono" data-trash-count>0</span>
+                </a>
+                <a class="nav-link" href="#logs" data-nav="logs" title="Logs">
+                    <svg class="nav-icon" viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 4.5 6.2 8 3 11.5M7.5 11.5h5.5" />
+                    </svg>
+                    <span class="nav-text">Logs</span>
+                    <span class="nav-count mono" data-logs-count>0</span>
+                </a>
+                <a class="nav-link" href="#settings" data-nav="settings" title="Settings">
+                    <svg class="nav-icon" viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="8" cy="8" r="2.2" />
+                        <path d="M8 2.2v1.3M8 12.5v1.3M2.2 8h1.3M12.5 8h1.3M3.9 3.9l.95.95M11.15 11.15l.95.95M12.1 3.9l-.95.95M4.85 11.15l-.95.95" />
+                    </svg>
+                    <span class="nav-text">Settings</span>
+                </a>
+            </nav>
+
+            <footer class="rail-foot">
+                <label class="rail-foot-toggle" title="Enable or pause all scripts globally">
+                    <span class="switch">
+                        <input class="switch-input" type="checkbox" data-global-toggle aria-label="Enable Zenmonkey globally">
+                        <span class="switch-track" aria-hidden="true"></span>
+                    </span>
+                    <span data-rail-state>Active</span>
+                </label>
+                <span class="rail-version mono" data-version>v—</span>
+            </footer>
+        </aside>
+
+        <main class="main" id="main">
+            <div class="permission-banner" data-permission-banner hidden role="alert">
+                <div class="permission-banner-copy">
+                    <strong class="permission-banner-title">userScripts permission is not enabled</strong>
+                    <p class="permission-banner-text" data-permission-banner-text>
+                        Scripts cannot run until the browser grants the userScripts permission.
+                    </p>
+                </div>
+                <button class="button permission-banner-action" type="button" data-permission-grant>Allow permission</button>
+            </div>
+
+            <section class="view-library" data-view="library">
+                <header class="masthead">
+                    <div class="masthead-copy">
+                        <p class="eyebrow mono">Library</p>
+                        <h1>Scripts</h1>
+                        <p class="lede" data-summary>Reading library…</p>
+                    </div>
+                    <button class="button button-primary" type="button" data-new disabled>New script</button>
+                </header>
+
+                <div class="toolbar">
+                    <label class="search">
+                        <span class="visually-hidden">Search scripts</span>
+                        <input type="search" data-search placeholder="Search scripts" autocomplete="off" spellcheck="false" disabled>
+                        <kbd class="search-key mono" aria-hidden="true">/</kbd>
+                    </label>
+
+                    <div class="filters" role="group" aria-label="Filter scripts">
+                        <button type="button" class="filter is-active" data-filter="all" aria-pressed="true">All</button>
+                        <button type="button" class="filter" data-filter="enabled" aria-pressed="false">Enabled</button>
+                        <button type="button" class="filter" data-filter="disabled" aria-pressed="false">Disabled</button>
+                        <button type="button" class="filter" data-filter="errors" aria-pressed="false">Errors</button>
+                    </div>
+                </div>
+
+                <p class="notice" data-notice hidden></p>
+
+                <ul class="script-list" data-list></ul>
+
+                <p class="status mono" data-status role="status" aria-live="polite"></p>
+            </section>
+
+            <section class="view-editor" data-view="editor" hidden>
+                <header class="editor-head">
+                    <div class="editor-head-top">
+                        <div class="editor-head-left">
+                            <button class="back-link" type="button" data-back>
+                                <span aria-hidden="true">←</span>
+                                <span>Scripts</span>
+                            </button>
+                            <span class="editor-sep" aria-hidden="true">/</span>
+                            <div class="editor-title-wrap">
+                                <div class="script-heading">
+                                    <h1 class="editor-title" data-editor-title>New script</h1>
+                                    <span class="script-version mono" data-editor-version></span>
+                                    <span class="editor-dirty mono" data-editor-dirty hidden>Unsaved</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <label class="switch" data-editor-switch hidden>
+                            <input class="switch-input" type="checkbox" data-editor-toggle>
+                            <span class="switch-track" aria-hidden="true"></span>
+                            <span class="switch-text mono" data-editor-switch-text aria-hidden="true"></span>
+                        </label>
+                    </div>
+
+                    <div class="editor-tabs" role="tablist" aria-label="Script sections" data-editor-tabs>
+                        <button type="button" class="editor-tab is-active" role="tab" data-tab="code" aria-selected="true">Code</button>
+                        <button type="button" class="editor-tab" role="tab" data-tab="settings" aria-selected="false">Settings</button>
+                        <button type="button" class="editor-tab" role="tab" data-tab="values" aria-selected="false" hidden>Values</button>
+                    </div>
+                </header>
+
+                <div class="editor-panel" data-panel="code">
+                    <div class="cm-host" data-cm-host></div>
+                    <footer class="editor-foot">
+                        <div class="editor-foot-info">
+                            <p class="status mono editor-status" data-code-status role="status" aria-live="polite"></p>
+                            <p class="script-error editor-error" data-editor-error hidden></p>
+                        </div>
+                        <div class="editor-actions">
+                            <button class="button button-secondary" type="button" data-check-script-update hidden>Check update</button>
+                            <button class="button button-primary" type="button" data-save-code>Save code</button>
+                        </div>
+                    </footer>
+                </div>
+
+                <div class="editor-panel" data-panel="settings" hidden>
+                    <div class="settings-grid">
+                        <section class="settings-section">
+                            <h2 class="settings-heading">Execution</h2>
+                            <p class="settings-copy">Override runtime timing, frame injection, and execution context.</p>
+
+                            <div class="settings-fields">
+                                <label class="field">
+                                    <span class="field-label">@run-at</span>
+                                    <select class="select-input" data-opt="run_at">
+                                        <option value="">Use script default</option>
+                                        <option value="document-start">document-start</option>
+                                        <option value="document-end">document-end</option>
+                                        <option value="document-idle">document-idle</option>
+                                    </select>
+                                </label>
+
+                                <label class="field">
+                                    <span class="field-label">@noframes</span>
+                                    <select class="select-input" data-opt="noframes">
+                                        <option value="">Use script default</option>
+                                        <option value="true">Top frame only (noframes)</option>
+                                        <option value="false">All frames</option>
+                                    </select>
+                                </label>
+
+                                <label class="field">
+                                    <span class="field-label">@inject-into</span>
+                                    <select class="select-input" data-opt="inject_into">
+                                        <option value="">Use script default</option>
+                                        <option value="page">page</option>
+                                        <option value="auto">auto</option>
+                                        <option value="content">content</option>
+                                        <option value="userscript">userscript</option>
+                                    </select>
+                                </label>
+                            </div>
+                        </section>
+
+                        <section class="settings-section">
+                            <h2 class="settings-heading">URL Matching</h2>
+                            <p class="settings-copy">By default, custom patterns are appended to the script rules. Check Overwrite to replace them.</p>
+
+                            <div class="rules-list">
+                                <div class="rule-row">
+                                    <div class="rule-head">
+                                        <span class="rule-name mono">@match</span>
+                                        <label class="rule-overwrite">
+                                            <input type="checkbox" data-overwrite="matches">
+                                            <span>Overwrite script rules</span>
+                                        </label>
+                                    </div>
+                                    <textarea class="rule-input mono" data-rules="matches" rows="3" spellcheck="false" placeholder="https://example.com/*"></textarea>
+                                </div>
+
+                                <div class="rule-row">
+                                    <div class="rule-head">
+                                        <span class="rule-name mono">@exclude-match</span>
+                                        <label class="rule-overwrite">
+                                            <input type="checkbox" data-overwrite="exclude_matches">
+                                            <span>Overwrite script rules</span>
+                                        </label>
+                                    </div>
+                                    <textarea class="rule-input mono" data-rules="exclude_matches" rows="3" spellcheck="false" placeholder="https://example.com/private/*"></textarea>
+                                </div>
+
+                                <div class="rule-row">
+                                    <div class="rule-head">
+                                        <span class="rule-name mono">@include</span>
+                                        <label class="rule-overwrite">
+                                            <input type="checkbox" data-overwrite="includes">
+                                            <span>Overwrite script rules</span>
+                                        </label>
+                                    </div>
+                                    <textarea class="rule-input mono" data-rules="includes" rows="3" spellcheck="false" placeholder="*://*.example.com/*"></textarea>
+                                </div>
+
+                                <div class="rule-row">
+                                    <div class="rule-head">
+                                        <span class="rule-name mono">@exclude</span>
+                                        <label class="rule-overwrite">
+                                            <input type="checkbox" data-overwrite="excludes">
+                                            <span>Overwrite script rules</span>
+                                        </label>
+                                    </div>
+                                    <textarea class="rule-input mono" data-rules="excludes" rows="3" spellcheck="false" placeholder="/admin/"></textarea>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+
+                    <footer class="editor-foot">
+                        <p class="status mono editor-status" data-settings-status role="status" aria-live="polite"></p>
+                        <div class="editor-actions">
+                            <button class="button button-quiet" type="button" data-reset-options>Reset overrides</button>
+                        </div>
+                    </footer>
+                </div>
+
+                <div class="editor-panel" data-panel="values" hidden>
+                    <div class="cm-host" data-values-host></div>
+                    <footer class="editor-foot">
+                        <div class="editor-foot-info">
+                            <p class="status mono editor-status" data-values-status role="status" aria-live="polite"></p>
+                        </div>
+                        <div class="editor-actions">
+                            <button class="button button-quiet" type="button" data-format-values>Format</button>
+                            <button class="button button-quiet" type="button" data-clear-values>Clear</button>
+                            <button class="button button-primary" type="button" data-save-values>Save values</button>
+                        </div>
+                    </footer>
+                </div>
+            </section>
+
+            <section class="view-settings" data-view="settings" hidden>
+                <header class="masthead">
+                    <div class="masthead-copy">
+                        <p class="eyebrow mono">Preferences</p>
+                        <h1>Settings</h1>
+                        <p class="lede">Theme, CodeMirror defaults, and custom CSS for Zenmonkey pages.</p>
+                    </div>
+                </header>
+
+                <div class="settings-grid">
+                    <section class="settings-section">
+                        <h2 class="settings-heading">Theme</h2>
+                        <p class="settings-copy">Choose light, dark, or follow your operating system preference across Dashboard and Popup.</p>
+                        <div class="theme-segmented" role="group" aria-label="Theme">
+                            <button type="button" class="theme-option is-active" data-theme-choice="system" aria-pressed="true">System</button>
+                            <button type="button" class="theme-option" data-theme-choice="light" aria-pressed="false">Light</button>
+                            <button type="button" class="theme-option" data-theme-choice="dark" aria-pressed="false">Dark</button>
+                        </div>
+                        <div class="palette-picker" role="group" aria-label="Color palette">
+                            <button type="button" class="palette-swatch is-active" data-palette-choice="moss" aria-label="Moss (default)" title="Moss (default)" aria-pressed="true"></button>
+                            <button type="button" class="palette-swatch" data-palette-choice="terracotta" aria-label="Terracotta (warm)" title="Terracotta (warm)" aria-pressed="false"></button>
+                            <button type="button" class="palette-swatch" data-palette-choice="amber" aria-label="Amber (warm)" title="Amber (warm)" aria-pressed="false"></button>
+                            <button type="button" class="palette-swatch" data-palette-choice="slate" aria-label="Slate (cool)" title="Slate (cool)" aria-pressed="false"></button>
+                            <button type="button" class="palette-swatch" data-palette-choice="teal" aria-label="Teal (cool)" title="Teal (cool)" aria-pressed="false"></button>
+                        </div>
+                    </section>
+
+                    <section class="settings-section">
+                        <h2 class="settings-heading">Default Script Template</h2>
+                        <p class="settings-copy">Customize the initial code used when creating a new script. Supported placeholders: <code>{{name}}</code>, <code>{{url}}</code>, <code>{{host}}</code>, <code>{{origin}}</code>, <code>{{title}}</code>, <code>{{favicon}}</code>, <code>{{date}}</code>, <code>{{date:YYYY-MM-DD}}</code>.</p>
+                        <div class="cm-host-compact cm-host-template" data-template-settings-host></div>
+                        <div class="settings-inline-foot">
+                            <p class="status mono editor-status" data-template-settings-status role="status" aria-live="polite"></p>
+                            <div class="editor-actions">
+                                <button class="button button-quiet" type="button" data-reset-template-settings>Reset default</button>
+                                <button class="button button-primary" type="button" data-save-template-settings>Save template</button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="settings-section">
+                        <h2 class="settings-heading">Runtime &amp; APIs</h2>
+                        <p class="settings-copy">Control privileged GM API behavior across all userscripts.</p>
+
+                        <div class="settings-controls-stack">
+                            <label class="settings-toggle-row">
+                                <span class="settings-toggle-copy">
+                                    <span class="settings-toggle-title">Return <span class="mono">httpOnly</span> cookies via <span class="mono">GM_cookie</span></span>
+                                    <span class="settings-toggle-desc">When disabled, <span class="mono">GM_cookie.list</span> hides <span class="mono">httpOnly</span> cookies and <span class="mono">GM_cookie.set</span> rejects them.</span>
+                                </span>
+                                <input class="settings-checkbox" type="checkbox" data-setting-httponly>
+                            </label>
+
+                            <label class="settings-control-row">
+                                <span class="settings-toggle-copy">
+                                    <span class="settings-toggle-title"><span class="mono">GM_download</span> API mode</span>
+                                    <span class="settings-toggle-desc">Choose between the browser downloads API or native Blob anchor fallback.</span>
+                                </span>
+                                <select class="select-input settings-select" data-setting-download-mode>
+                                    <option value="browser">Browser downloads API</option>
+                                    <option value="native">Native (Blob anchor)</option>
+                                </select>
+                            </label>
+                        </div>
+                    </section>
+
+                    <section class="settings-section">
+                        <div class="settings-row-head">
+                            <div>
+                                <h2 class="settings-heading">GM API Permissions</h2>
+                                <p class="settings-copy">Allow or block individual <span class="mono">GM_*</span> and <span class="mono">GM.*</span> APIs across all scripts.</p>
+                            </div>
+                            <div class="editor-actions">
+                                <button class="button button-quiet" type="button" data-gm-enable-all>Enable all</button>
+                                <button class="button button-quiet" type="button" data-gm-disable-all>Disable all</button>
+                            </div>
+                        </div>
+                        <p class="status mono editor-status" data-gm-permissions-status role="status" aria-live="polite"></p>
+                        <div class="gm-permissions-grid" data-gm-permissions-grid></div>
+                    </section>
+
+                    <section class="settings-section">
+                        <h2 class="settings-heading">Blacklist</h2>
+                        <p class="settings-copy">Prevent all userscripts from running on matching URLs. Enter one match pattern per line, such as <code>*://*.example.com/*</code>, <code>https://accounts.google.com/*</code>, or <code>&lt;all_urls&gt;</code>.</p>
+                        <textarea class="textarea-input settings-blacklist-input" data-setting-blacklist rows="5" spellcheck="false" placeholder="*://*.example.com/*&#10;https://accounts.google.com/*"></textarea>
+                        <div class="settings-inline-foot">
+                            <p class="status mono editor-status" data-blacklist-status role="status" aria-live="polite"></p>
+                            <div class="editor-actions">
+                                <button class="button button-secondary" type="button" data-save-blacklist>Save blacklist</button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="settings-section">
+                        <h2 class="settings-heading">Script Updates</h2>
+                        <p class="settings-copy">Automatically check <span class="mono">@updateURL</span> / <span class="mono">@downloadURL</span> for newer versions.</p>
+
+                        <div class="settings-controls-stack">
+                            <label class="settings-control-row">
+                                <span class="settings-toggle-copy">
+                                    <span class="settings-toggle-title">Update check schedule</span>
+                                    <span class="settings-toggle-desc">Run background update checks daily or only manually.</span>
+                                </span>
+                                <select class="select-input settings-select" data-setting-update-interval>
+                                    <option value="disabled">Disabled</option>
+                                    <option value="daily">Daily</option>
+                                </select>
+                            </label>
+
+                            <label class="settings-toggle-row">
+                                <span class="settings-toggle-copy">
+                                    <span class="settings-toggle-title">Update enabled scripts only</span>
+                                    <span class="settings-toggle-desc">Skip disabled scripts during automatic and manual update checks.</span>
+                                </span>
+                                <input class="settings-checkbox" type="checkbox" data-setting-update-enabled-only>
+                            </label>
+                        </div>
+
+                        <div class="settings-inline-foot">
+                            <p class="status mono editor-status" data-updates-status role="status" aria-live="polite"></p>
+                            <div class="editor-actions">
+                                <button class="button button-secondary" type="button" data-check-updates-now>Check for updates now</button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="settings-section">
+                        <h2 class="settings-heading">Backup &amp; Restore</h2>
+                        <p class="settings-copy">Export all scripts, options, and preferences as JSON, or restore from a previous backup.</p>
+                        <div class="settings-inline-foot">
+                            <p class="status mono editor-status" data-backup-status role="status" aria-live="polite"></p>
+                            <div class="editor-actions">
+                                <input type="file" accept=".json,application/json" data-import-backup-input hidden>
+                                <button class="button button-secondary" type="button" data-import-backup>Import backup</button>
+                                <button class="button button-secondary" type="button" data-export-backup>Export backup</button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="settings-section">
+                        <div class="settings-row-head">
+                            <div>
+                                <h2 class="settings-heading">CodeMirror (JSON)</h2>
+                                <p class="settings-copy">Configure editor defaults (<span class="mono">tabSize</span>, <span class="mono">indentUnit</span>, <span class="mono">lineWrapping</span>, <span class="mono">lineNumbers</span>, <span class="mono">highlightActiveLine</span>, <span class="mono">fontSize</span>, <span class="mono">lineHeight</span>).</p>
+                            </div>
+                        </div>
+                        <div class="cm-host-compact" data-cm-settings-host></div>
+                        <div class="settings-inline-foot">
+                            <p class="status mono editor-status" data-cm-settings-status role="status" aria-live="polite"></p>
+                            <div class="editor-actions">
+                                <button class="button button-quiet" type="button" data-reset-cm-settings>Reset defaults</button>
+                                <button class="button button-primary" type="button" data-save-cm-settings>Save JSON</button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="settings-section">
+                        <h2 class="settings-heading">Custom CSS</h2>
+                        <p class="settings-copy">Inject custom styles into the Dashboard and extension Popup pages.</p>
+
+                        <div class="settings-css-stack">
+                            <div class="settings-css-block">
+                                <span class="field-label">Dashboard CSS</span>
+                                <div class="cm-host-compact" data-css-dashboard-host></div>
+                            </div>
+
+                            <div class="settings-css-block">
+                                <span class="field-label">Popup CSS</span>
+                                <div class="cm-host-compact" data-css-popup-host></div>
+                            </div>
+                        </div>
+
+                        <div class="settings-inline-foot">
+                            <p class="status mono editor-status" data-css-settings-status role="status" aria-live="polite"></p>
+                            <div class="editor-actions">
+                                <button class="button button-quiet" type="button" data-reset-css-settings>Reset CSS</button>
+                                <button class="button button-primary" type="button" data-save-css-settings>Save CSS</button>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </section>
+
+            <section class="view-trash" data-view="trash" hidden>
+                <header class="masthead">
+                    <div class="masthead-copy">
+                        <p class="eyebrow mono">Library</p>
+                        <h1>Trash</h1>
+                        <p class="lede" data-trash-summary>Trash is empty.</p>
+                    </div>
+                    <button class="button button-quiet" type="button" data-empty-trash disabled>Empty trash</button>
+                </header>
+
+                <ul class="script-list" data-trash-list></ul>
+
+                <p class="status mono" data-trash-status role="status" aria-live="polite"></p>
+            </section>
+
+            <section class="view-logs" data-view="logs" hidden>
+                <header class="masthead">
+                    <div class="masthead-copy">
+                        <p class="eyebrow mono">Diagnostics</p>
+                        <h1>Logs</h1>
+                        <p class="lede" data-logs-summary>Logging is disabled.</p>
+                    </div>
+                    <div class="masthead-actions">
+                        <label class="switch logs-switch" title="Enable or disable runtime logging">
+                            <input class="switch-input" type="checkbox" data-logs-toggle>
+                            <span class="switch-track" aria-hidden="true"></span>
+                            <span class="switch-text mono" data-logs-toggle-text>Paused</span>
+                        </label>
+                        <button class="button button-quiet" type="button" data-clear-logs disabled>Clear logs</button>
+                    </div>
+                </header>
+
+                <div class="toolbar">
+                    <label class="search">
+                        <span class="visually-hidden">Filter logs</span>
+                        <input type="search" data-logs-search placeholder="Filter logs by message, source, or event" autocomplete="off" spellcheck="false">
+                    </label>
+
+                    <div class="filters" role="group" aria-label="Filter log level">
+                        <button type="button" class="filter is-active" data-log-filter="all" aria-pressed="true">All</button>
+                        <button type="button" class="filter" data-log-filter="debug" aria-pressed="false">Debug</button>
+                        <button type="button" class="filter" data-log-filter="info" aria-pressed="false">Info</button>
+                        <button type="button" class="filter" data-log-filter="warn" aria-pressed="false">Warn</button>
+                        <button type="button" class="filter" data-log-filter="error" aria-pressed="false">Error</button>
+                    </div>
+                </div>
+
+                <ul class="logs-list" data-logs-list></ul>
+            </section>
+        </main>
+    </div>
+
+    <template data-row-template>
+        <li class="script-row">
+            <div class="script-main">
+                <div class="script-heading">
+                    <h2 class="script-name"></h2>
+                    <span class="script-version mono"></span>
+                </div>
+
+                <div class="script-copy">
+                    <p class="script-description"></p>
+                    <p class="script-hosts mono"></p>
+                    <p class="script-error"></p>
+                </div>
+            </div>
+
+            <div class="script-actions">
+                <button class="text-action" type="button" data-action="edit">Edit</button>
+                <button class="text-action" type="button" data-action="delete">Delete</button>
+                <label class="switch">
+                    <input class="switch-input" type="checkbox">
+                    <span class="switch-track" aria-hidden="true"></span>
+                    <span class="switch-text mono" aria-hidden="true"></span>
+                </label>
+            </div>
+        </li>
+    </template>
+
+    <template data-trash-row-template>
+        <li class="script-row">
+            <div class="script-main">
+                <div class="script-heading">
+                    <h2 class="script-name"></h2>
+                    <span class="script-version mono"></span>
+                </div>
+
+                <div class="script-copy">
+                    <p class="script-description"></p>
+                    <p class="script-hosts mono"></p>
+                </div>
+            </div>
+
+            <div class="script-actions trash-row-actions">
+                <button class="button button-secondary button-sm" type="button" data-trash-restore>Restore</button>
+                <button class="text-action" type="button" data-trash-delete>Delete forever</button>
+            </div>
+        </li>
+    </template>
+</body>
+</html>

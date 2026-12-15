@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en" data-ui-booting>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zenmonkey</title>
+    <link rel="stylesheet" href="popup.css">
+    <script src="js/browser-polyfill.js"></script>
+    <script src="js/ui-boot.js"></script>
+    <script type="module" src="popup.js"></script>
+</head>
+<body>
+    <div class="popup" data-popup>
+        <header class="popup-head">
+            <div class="popup-brand">
+                <div class="popup-title-row">
+                    <span class="popup-mark" aria-hidden="true"></span>
+                    <h1 class="popup-title">Zenmonkey</h1>
+                </div>
+                <p class="popup-host mono" data-host>Checking tab…</p>
+            </div>
+
+            <div class="popup-head-actions">
+                <label class="switch switch-compact" title="Enable or pause all scripts">
+                    <input class="switch-input" type="checkbox" data-global-toggle aria-label="Enable Zenmonkey globally">
+                    <span class="switch-track" aria-hidden="true"></span>
+                </label>
+
+                <button class="icon-btn" type="button" data-new-script title="Create new script" aria-label="Create new script">
+                    <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                        <path d="M8 3.2v9.6M3.2 8h9.6" />
+                    </svg>
+                </button>
+
+                <button class="icon-btn" type="button" data-open-dashboard title="Open dashboard" aria-label="Open dashboard">
+                    <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+                        <rect x="2.2" y="2.5" width="4.8" height="4.8" rx="1" />
+                        <rect x="9" y="2.5" width="4.8" height="4.8" rx="1" />
+                        <rect x="2.2" y="9" width="4.8" height="4.8" rx="1" />
+                        <rect x="9" y="9" width="4.8" height="4.8" rx="1" />
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <div class="permission-bar" data-permission-bar hidden role="status">
+            <span class="permission-bar-text">userScripts permission required</span>
+            <button class="permission-bar-action" type="button" data-permission-fix>Enable</button>
+        </div>
+
+        <p class="paused-banner" data-paused-banner hidden>Extension is paused globally. Turn it on to run scripts.</p>
+
+        <main class="popup-body">
+            <section class="popup-section" data-page-section>
+                <button class="section-toggle" type="button" data-section-toggle aria-expanded="true">
+                    <span class="section-title-group">
+                        <svg class="section-chevron" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M4.5 6 8 9.5 11.5 6" />
+                        </svg>
+                        <h2 class="section-title">Scripts on this page</h2>
+                    </span>
+                    <span class="section-count mono" data-page-count>0</span>
+                </button>
+                <div class="section-body" data-section-body>
+                    <ul class="script-list" data-page-list></ul>
+                    <p class="empty-copy" data-empty-state hidden>No scripts matched this page.</p>
+                </div>
+            </section>
+
+            <section class="popup-section" data-frames-section hidden>
+                <button class="section-toggle" type="button" data-section-toggle aria-expanded="true">
+                    <span class="section-title-group">
+                        <svg class="section-chevron" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M4.5 6 8 9.5 11.5 6" />
+                        </svg>
+                        <h2 class="section-title">Scripts in frames</h2>
+                    </span>
+                    <span class="section-count mono" data-frames-count>0</span>
+                </button>
+                <div class="section-body" data-section-body>
+                    <ul class="script-list" data-frames-list></ul>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <template data-popup-row>
+        <li class="script-item">
+            <div class="script-row">
+                <label class="switch">
+                    <input class="switch-input" type="checkbox" data-row-toggle>
+                    <span class="switch-track" aria-hidden="true"></span>
+                </label>
+
+                <div class="row-main">
+                    <span class="row-name" data-row-name></span>
+                    <span class="row-meta mono" data-row-meta></span>
+                </div>
+
+                <div class="row-actions">
+                    <button class="icon-btn icon-btn-subtle" type="button" data-row-code title="Edit script code" aria-label="Edit script code">
+                        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M5.5 4.5 2.2 8l3.3 3.5M10.5 4.5 13.8 8l-3.3 3.5M9 3.5 7 12.5" />
+                        </svg>
+                    </button>
+
+                    <div class="menu-wrap">
+                        <button class="icon-btn icon-btn-subtle" type="button" data-row-more title="More actions" aria-label="More actions" aria-expanded="false">
+                            <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor">
+                                <circle cx="8" cy="3.5" r="1.15" />
+                                <circle cx="8" cy="8" r="1.15" />
+                                <circle cx="8" cy="12.5" r="1.15" />
+                            </svg>
+                        </button>
+
+                        <div class="row-menu" data-row-menu hidden>
+                            <button class="menu-item menu-item-danger" type="button" data-row-remove>Remove</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <ul class="command-list" data-row-commands hidden></ul>
+        </li>
+    </template>
+
+    <template data-command-row>
+        <li class="command-item">
+            <button class="command-btn" type="button" data-command-btn>
+                <span class="command-dot" aria-hidden="true"></span>
+                <span class="command-label" data-command-label></span>
+            </button>
+        </li>
+    </template>
+</body>
+</html>
